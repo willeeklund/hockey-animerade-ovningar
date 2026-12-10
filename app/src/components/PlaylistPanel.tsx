@@ -1,11 +1,10 @@
-import { useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { builtinPass } from '../editor/courses'
 import { MY_PASS, SHARED_PASS } from '../editor/storage'
 import { useEditor } from '../editor/store'
 import type { TrainingPass } from '../model/types'
 import { PassSourceSelect } from './PassPicker'
 import { Section } from './Section'
-import { ShareButton } from './ShareButton'
 
 function download(pass: TrainingPass) {
   const blob = new Blob([JSON.stringify(pass, null, 2)], { type: 'application/json' })
@@ -16,9 +15,9 @@ function download(pass: TrainingPass) {
   URL.revokeObjectURL(a.href)
 }
 
-export function PlaylistPanel() {
+export function PlaylistPanel({ extra }: { extra?: ReactNode }) {
   const st = useEditor()
-  const { scenario, library, playlist, passSource, sharedPass, addToPlaylist, removeFromPlaylist, movePlaylistItem, renamePlaylist, load, enterPresentation, importPass } = st
+  const { scenario, library, playlist, passSource, sharedPass, addToPlaylist, removeFromPlaylist, movePlaylistItem, renamePlaylist, load, importPass } = st
   const [error, setError] = useState<string | null>(null)
   const builtin =
     passSource === SHARED_PASS && sharedPass ? { id: SHARED_PASS, pass: sharedPass } : passSource === MY_PASS ? undefined : builtinPass(passSource)
@@ -45,7 +44,7 @@ export function PlaylistPanel() {
   if (builtin) {
     const { pass } = builtin
     return (
-      <Section id="pass" title="Träningspass">
+      <Section id="pass" title="Träningspass" extra={extra}>
         {sourcePicker}
         {pass.notes && <p className="hint small">{pass.notes}</p>}
         <ol className="playlist">
@@ -57,9 +56,6 @@ export function PlaylistPanel() {
             </li>
           ))}
         </ol>
-        <button className="present-btn" disabled={pass.scenarios.length === 0} onClick={() => enterPresentation(pass.scenarios[0]?.id, pass.scenarios)}>
-          ▶ Visa passet i helskärm
-        </button>
         <div className="seg">
           <button onClick={() => importPass(pass)} title="Kopierar övningarna till dina sparade scenarion och gör dem till ditt träningspass, så att du kan ändra dem">
             Kopiera till mitt pass
@@ -68,7 +64,6 @@ export function PlaylistPanel() {
             ⤓ Exportera
           </button>
         </div>
-        <ShareButton inPanel label="🔗 Dela passet" scope="pass" />
         <p className="hint small">
           {builtin.id === SHARED_PASS ? 'Passet kommer från en delad länk.' : 'Inbyggda pass ändras inte.'} Öppna en övning och spara den för att bygga vidare på en egen kopia.
         </p>
@@ -77,7 +72,7 @@ export function PlaylistPanel() {
   }
 
   return (
-    <Section id="pass" title="Träningspass">
+    <Section id="pass" title="Träningspass" extra={extra}>
       {sourcePicker}
       <input className="playlist-name" value={playlist.name} placeholder="Namn, t.ex. Tisdag U13" onChange={(e) => renamePlaylist(e.target.value)} />
       {items.length === 0 ? (
@@ -115,9 +110,6 @@ export function PlaylistPanel() {
           ))}
         </select>
       )}
-      <button className="present-btn" disabled={items.every((x) => !x.s)} onClick={() => enterPresentation(items.find((x) => x.s)?.id)}>
-        ▶ Visa passet i helskärm
-      </button>
       <div className="seg">
         <button
           disabled={items.every((x) => !x.s)}
@@ -131,7 +123,6 @@ export function PlaylistPanel() {
           <input type="file" accept="application/json" onChange={readPass} hidden />
         </label>
       </div>
-      {items.some((x) => x.s) && <ShareButton inPanel label="🔗 Dela passet" scope="pass" />}
       {error && <p className="hint small msg">{error}</p>}
       <p className="hint small">Passet visar senast sparade versionen av varje scenario. Spara efter ändringar.</p>
     </Section>

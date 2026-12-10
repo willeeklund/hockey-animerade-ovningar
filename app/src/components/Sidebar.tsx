@@ -202,26 +202,58 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
     )
   }
   const layout = scenario.settings.layout ?? 'full'
+  const collapseButton = (
+    <button
+      className="side-toggle"
+      onClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        onCollapse()
+      }}
+      title="Dölj hela panelen"
+      aria-label="Dölj hela panelen"
+    >
+      «
+    </button>
+  )
   return (
     <aside className="sidebar">
-      <Section
-        id="tools"
-        title="Verktyg"
-        extra={
-          <button
-            className="side-toggle"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              onCollapse()
-            }}
-            title="Dölj hela panelen"
-            aria-label="Dölj hela panelen"
-          >
-            «
-          </button>
-        }
-      >
+      <PlaylistPanel extra={collapseButton} />
+
+      <details className="panel collapsible" open={!!scenario.notes || undefined}>
+        <summary>Beskrivning</summary>
+        <textarea
+          className="notes"
+          value={scenario.notes ?? ''}
+          rows={scenario.notes ? 6 : 3}
+          placeholder="Syfte, beteenden och hur övningen går till"
+          onChange={(e) => st.setNotes(e.target.value)}
+        />
+      </details>
+
+      <Section id="team-colors" title="Lagfärger" defaultOpen={false}>
+        <TeamColors />
+      </Section>
+
+      <Section id="templates" title="Mallar">
+        <div className="seg wrap">
+          {LAYOUTS.map((l) => (
+            <button key={l.id} className={layout === l.id ? 'on' : ''} onClick={() => st.setLayout(l.id)}>
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p className="hint small">{LAYOUTS.find((l) => l.id === layout)?.hint}</p>
+        <div className="templates">
+          {TEMPLATE_GROUPS[layout].map((k) => (
+            <button key={k} onClick={() => st.loadTemplate(k)}>
+              {TEMPLATE_NAMES[k]}
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="tools" title="Verktyg" defaultOpen={false}>
         <p className="tool-group">Instruktioner</p>
         <div className="seg" title="Efter varandra: varje ny instruktion startar när den förra är klar, och förloppet spelas upp. Samtidigt: alla instruktioner startar från rundans början.">
           <button className={st.simultaneous ? '' : 'on'} disabled={!instructing} onClick={() => st.setSimultaneous(false)}>
@@ -263,71 +295,6 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
 
       <SelectedPanel />
       <GoalPanel />
-
-      <details className="panel collapsible" open={!!scenario.notes || undefined}>
-        <summary>Beskrivning</summary>
-        <textarea
-          className="notes"
-          value={scenario.notes ?? ''}
-          rows={scenario.notes ? 6 : 3}
-          placeholder="Syfte, beteenden och hur övningen går till"
-          onChange={(e) => st.setNotes(e.target.value)}
-        />
-      </details>
-
-      <Section id="templates" title="Mallar">
-        <div className="seg wrap">
-          {LAYOUTS.map((l) => (
-            <button key={l.id} className={layout === l.id ? 'on' : ''} onClick={() => st.setLayout(l.id)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-        <p className="hint small">{LAYOUTS.find((l) => l.id === layout)?.hint}</p>
-        <div className="templates">
-          {TEMPLATE_GROUPS[layout].map((k) => (
-            <button key={k} onClick={() => st.loadTemplate(k)}>
-              {TEMPLATE_NAMES[k]}
-            </button>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="team-colors" title="Lagfärger" defaultOpen={false}>
-        <TeamColors />
-      </Section>
-
-      <PlaylistPanel />
-
-      <Section id="simulation" title="Simulering" defaultOpen={false}>
-        <label className="check">
-          <input type="checkbox" checked={scenario.settings.autonomous} onChange={(e) => st.updateSettings({ autonomous: e.target.checked })} />
-          Autonoma botar
-        </label>
-        <p className="hint small">
-          {scenario.settings.autonomous
-            ? 'Spelare utan ritade rörelser agerar själva. Skriptade spelare tar över som botar när deras rörelser är slut.'
-            : 'Bara ritade rörelser spelas upp. Målvakter följer pucken.'}
-        </p>
-        <label className="row">
-          {scenario.rounds?.length ? 'Längd efter sista rundan' : 'Längd'}
-          <select value={scenario.settings.durationSec} onChange={(e) => st.updateSettings({ durationSec: Number(e.target.value) })}>
-            {[...new Set([5, 8, 10, 15, 20, 30, scenario.settings.durationSec])].sort((a, b) => a - b).map((d) => (
-              <option key={d} value={d}>
-                {d} s
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="row">
-          Lag A anfaller
-          <select value={scenario.settings.homeAttacks} onChange={(e) => st.updateSettings({ homeAttacks: e.target.value as 'left' | 'right' })}>
-            <option value="right">åt höger →</option>
-            <option value="left">← åt vänster</option>
-          </select>
-        </label>
-        <button onClick={() => st.updateSettings({ seed: scenario.settings.seed + 1 })}>🎲 Ny variation (#{scenario.settings.seed})</button>
-      </Section>
     </aside>
   )
 }
