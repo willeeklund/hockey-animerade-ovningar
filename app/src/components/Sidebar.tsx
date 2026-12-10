@@ -48,8 +48,9 @@ const SPEEDS: { id: SpeedKey; label: string }[] = [
 ]
 
 const LAYOUTS: { id: Layout; label: string; hint: string }[] = [
-  { id: 'full', label: 'Hel rink', hint: 'Hela rinken i IIHF-mått.' },
   { id: 'zone', label: 'Zonspel', hint: 'En zon där man spelar på bredden, med målen mot varandra vid sargerna.' },
+  { id: 'corner', label: 'Hörn', hint: 'Ett hörn, halva zonen: 15 × 20,5 m. För stationer där man kör en övning i varje hörn.' },
+  { id: 'full', label: 'Hel rink', hint: 'Hela rinken i IIHF-mått.' },
   { id: 'floorball', label: 'Innebandy', hint: 'En innebandyplan, 40 × 20 m.' },
 ]
 
@@ -275,7 +276,7 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
       </details>
 
       <Section id="templates" title="Mallar">
-        <div className="seg">
+        <div className="seg wrap">
           {LAYOUTS.map((l) => (
             <button key={l.id} className={layout === l.id ? 'on' : ''} onClick={() => st.setLayout(l.id)}>
               {l.label}

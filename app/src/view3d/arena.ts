@@ -43,7 +43,7 @@ export function outline(field: Field, off: number): THREE.Vector2[] {
   const corners = [
     { sx: 1, sy: -1, r: field.cornerTop, a0: -Math.PI / 2 },
     { sx: 1, sy: 1, r: field.cornerBottom, a0: 0 },
-    { sx: -1, sy: 1, r: field.cornerBottom, a0: Math.PI / 2 },
+    { sx: -1, sy: 1, r: field.squareLeft ? 0 : field.cornerBottom, a0: Math.PI / 2 },
     { sx: -1, sy: -1, r: field.cornerTop, a0: Math.PI },
   ]
   const pts: THREE.Vector2[] = []
@@ -118,7 +118,7 @@ function wallMatrices(pts: THREE.Vector2[], y0: number, y1: number, thickness: n
 export function buildArena(field: Field, teamColors: string[], maxAniso: number) {
   const g = new THREE.Group()
   const floorball = field.layout === 'floorball'
-  const zone = field.layout === 'zone'
+  const zone = field.layout === 'zone' || field.layout === 'corner'
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#141a26', roughness: 1 }))
   floor.rotation.x = -Math.PI / 2
@@ -136,7 +136,8 @@ export function buildArena(field: Field, teamColors: string[], maxAniso: number)
 
   const T = 0.18
   const pts = outline(field, T / 2)
-  const isTop = (a: THREE.Vector2, b: THREE.Vector2) => zone && a.y < -field.halfWidth && b.y < -field.halfWidth
+  const isTop = (a: THREE.Vector2, b: THREE.Vector2) =>
+    (zone && a.y < -field.halfWidth && b.y < -field.halfWidth) || (!!field.squareLeft && a.x < -field.halfLength && b.x < -field.halfLength)
   const boardH = floorball ? 0.5 : 1.07
   const unit = new THREE.BoxGeometry(1, 1, 1)
   const main = (a: THREE.Vector2, b: THREE.Vector2) => !isTop(a, b)
@@ -157,7 +158,7 @@ export function buildArena(field: Field, teamColors: string[], maxAniso: number)
     { len: field.halfLength * 2 + 8, x: 0, y: -(field.halfWidth + back), rot: 0, skip: zone },
     { len: field.halfLength * 2 + 8, x: 0, y: field.halfWidth + back, rot: Math.PI, skip: false },
     { len: field.halfWidth * 2 + 8, x: field.halfLength + back, y: 0, rot: -Math.PI / 2, skip: false },
-    { len: field.halfWidth * 2 + 8, x: -(field.halfLength + back), y: 0, rot: Math.PI / 2, skip: false },
+    { len: field.halfWidth * 2 + 8, x: -(field.halfLength + back), y: 0, rot: Math.PI / 2, skip: !!field.squareLeft },
   ]
   for (const s of sides) {
     if (s.skip) continue

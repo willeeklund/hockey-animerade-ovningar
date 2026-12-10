@@ -31,6 +31,8 @@ export type TemplateKey =
   | 'zone2v2'
   | 'zone3v2'
   | 'zone3v3'
+  | 'emptyCorner'
+  | 'corner1v1'
   | 'emptyFloorball'
   | 'fbSneak'
   | 'fbGiveGo'
@@ -57,6 +59,8 @@ export const TEMPLATE_NAMES: Record<TemplateKey, string> = {
   zone2v2: '2 mot 2',
   zone3v2: '3 mot 2 (överläge)',
   zone3v3: '3 mot 3',
+  emptyCorner: 'Tomt hörn',
+  corner1v1: '1 mot 1 mot mål',
   emptyFloorball: 'Tom innebandyplan',
   fbSneak: 'Smyg in framför mål',
   fbGiveGo: 'Väggspel 2 mot 1',
@@ -70,6 +74,7 @@ export const TEMPLATE_NAMES: Record<TemplateKey, string> = {
 export const TEMPLATE_GROUPS: Record<Layout, TemplateKey[]> = {
   full: ['empty', '2v1', '3v2', '1v1gap', 'breakaway', 'goalieSwap', 'breakout', '5v5', 'pp54', 'mark3v3', 'slalom'],
   zone: ['emptyZone', 'zone1v1', 'zone2v2', 'zone3v2', 'zone3v3'],
+  corner: ['emptyCorner', 'corner1v1'],
   floorball: ['emptyFloorball', 'fbSneak', 'fbGiveGo', 'fb3v2', 'fb5v5', 'fbDiamond', 'fbBox', 'fbCoach'],
 }
 
@@ -103,7 +108,7 @@ export function emptyScenario(): Scenario {
 
 export function template(key: TemplateKey): Scenario {
   const s = emptyScenario()
-  s.name = TEMPLATE_GROUPS.zone.includes(key) && key !== 'emptyZone' ? `Zonspel ${TEMPLATE_NAMES[key]}` : TEMPLATE_GROUPS.floorball.includes(key) && key !== 'emptyFloorball' ? `Innebandy ${TEMPLATE_NAMES[key]}` : TEMPLATE_NAMES[key]
+  s.name = TEMPLATE_GROUPS.zone.includes(key) && key !== 'emptyZone' ? `Zonspel ${TEMPLATE_NAMES[key]}` : TEMPLATE_GROUPS.corner.includes(key) && key !== 'emptyCorner' ? `Hörn ${TEMPLATE_NAMES[key]}` : TEMPLATE_GROUPS.floorball.includes(key) && key !== 'emptyFloorball' ? `Innebandy ${TEMPLATE_NAMES[key]}` : TEMPLATE_NAMES[key]
   if (TEMPLATE_GROUPS.floorball.includes(key)) s.settings.layout = 'floorball'
   const fbAwayG = pl('ag', 'away', 'G', 'G', FB_GOALIE_X, 0)
   const awayG = pl('ag', 'away', 'G', 'G', 25, 0)
@@ -179,6 +184,16 @@ export function template(key: TemplateKey): Scenario {
       awayG,
     ]
     s.pucks = [{ id: 'k1', pos: { x: 9.7, y: 0 } }]
+  } else if (key === 'emptyCorner') {
+    s.settings.layout = 'corner'
+  } else if (key === 'corner1v1') {
+    const c = FIELDS.corner
+    s.settings.layout = 'corner'
+    s.settings.homeAttacks = 'left'
+    s.players = [pl('h1', 'home', 'F', '1', 3, -7), pl('a1', 'away', 'D', '1', -2, -1), { ...pl('ag', 'away', 'G', 'G', -c.goalLineX, c.goalY - 0.6), heading: -Math.PI / 2 }]
+    s.players[0].heading = Math.PI / 2
+    s.players[1].heading = -Math.PI / 2
+    s.pucks = [{ id: 'k1', pos: { x: 3, y: -6.3 } }]
   } else if (key === 'emptyZone') {
     s.settings.layout = 'zone'
   } else if (key === 'zone1v1') {

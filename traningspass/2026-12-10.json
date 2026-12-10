@@ -13,10 +13,10 @@
           "role": "F",
           "label": "F1",
           "pos": {
-            "x": -8.1,
+            "x": 0.6,
             "y": -5.0
           },
-          "heading": 1.78
+          "heading": 1.3616
         },
         {
           "id": "f3",
@@ -24,10 +24,10 @@
           "role": "F",
           "label": "F3",
           "pos": {
-            "x": -9.3,
+            "x": 1.8,
             "y": -5.0
           },
-          "heading": 1.78,
+          "heading": 1.3616,
           "idle": true
         },
         {
@@ -36,10 +36,10 @@
           "role": "F",
           "label": "F4",
           "pos": {
-            "x": -10.5,
+            "x": 3.0,
             "y": -5.0
           },
-          "heading": 1.78,
+          "heading": 1.3616,
           "idle": true
         },
         {
@@ -48,10 +48,10 @@
           "role": "F",
           "label": "F2",
           "pos": {
-            "x": -9.5,
+            "x": 2.0,
             "y": 6.85
           },
-          "heading": -1.48
+          "heading": -1.6616
         },
         {
           "id": "mv",
@@ -59,17 +59,17 @@
           "role": "G",
           "label": "MV",
           "pos": {
-            "x": 0,
+            "x": -4.0,
             "y": 5.65
           },
-          "heading": -1.5707963267948966
+          "heading": -1.5708
         }
       ],
       "pucks": [
         {
           "id": "k1",
           "pos": {
-            "x": -8.25,
+            "x": 0.75,
             "y": -4.3
           }
         }
@@ -78,14 +78,14 @@
         {
           "id": "dack1",
           "pos": {
-            "x": -11.8,
+            "x": 4.3,
             "y": 1.25
           }
         },
         {
           "id": "dack2",
           "pos": {
-            "x": -8.6,
+            "x": 1.1,
             "y": -8.3
           }
         }
@@ -94,10 +94,10 @@
         {
           "id": "mal",
           "pos": {
-            "x": 0,
+            "x": -4.0,
             "y": 6.25
           },
-          "angle": -1.5707963267948966
+          "angle": -1.5708
         }
       ],
       "actions": [
@@ -113,15 +113,15 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -8.1,
+              "x": 0.6,
               "y": -5.0
             },
             {
-              "x": -8.7,
+              "x": 1.2,
               "y": -3.2
             },
             {
-              "x": -9.4,
+              "x": 1.9,
               "y": -1.4
             }
           ],
@@ -139,31 +139,31 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -9.9,
+              "x": 2.4,
               "y": -1.0
             },
             {
-              "x": -10.4,
+              "x": 2.9,
               "y": 0.6
             },
             {
-              "x": -10.9,
+              "x": 3.4,
               "y": 2.0
             },
             {
-              "x": -11.8,
+              "x": 4.3,
               "y": 2.7
             },
             {
-              "x": -12.8,
+              "x": 5.3,
               "y": 2.3
             },
             {
-              "x": -13.4,
+              "x": 5.9,
               "y": 1.0
             },
             {
-              "x": -13.7,
+              "x": 6.2,
               "y": -1.0
             }
           ],
@@ -181,19 +181,19 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -13.8,
+              "x": 6.3,
               "y": -1.5
             },
             {
-              "x": -13.8,
+              "x": 6.3,
               "y": -4.5
             },
             {
-              "x": -13.3,
+              "x": 5.8,
               "y": -7.6
             },
             {
-              "x": -12.0,
+              "x": 4.5,
               "y": -9.0
             }
           ],
@@ -205,11 +205,11 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -11.0,
+              "x": 3.5,
               "y": -9.6
             },
             {
-              "x": -9.6,
+              "x": 2.1,
               "y": -9.7
             }
           ],
@@ -221,36 +221,32 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -8.2,
+              "x": 0.7,
               "y": -9.7
             },
             {
-              "x": -7.0,
+              "x": -0.5,
               "y": -9.3
             },
             {
-              "x": -6.3,
+              "x": -1.2,
               "y": -8.1
             },
             {
-              "x": -5.8,
+              "x": -1.7,
               "y": -6.4
             },
             {
-              "x": -5.3,
+              "x": -2.2,
               "y": -4.2
             },
             {
-              "x": -5.2,
+              "x": -2.3,
               "y": -1.5
             },
             {
-              "x": -5.0,
+              "x": -2.5,
               "y": 1.2
-            },
-            {
-              "x": -4.6,
-              "y": 3.4
             }
           ],
           "speed": "fast"
@@ -268,19 +264,19 @@
           "playerId": "f1",
           "path": [
             {
-              "x": -5.8,
+              "x": -1.7,
               "y": 5.0
             },
             {
-              "x": -6.8,
+              "x": -0.7,
               "y": 7.6
             },
             {
-              "x": -8.6,
+              "x": 1.1,
               "y": 7.6
             },
             {
-              "x": -9.5,
+              "x": 2.0,
               "y": 6.85
             }
           ],
@@ -330,15 +326,15 @@
           "playerId": "f2",
           "path": [
             {
-              "x": -9.6,
+              "x": 2.1,
               "y": 5.6
             },
             {
-              "x": -9.9,
+              "x": 2.4,
               "y": 3.4
             },
             {
-              "x": -9.8,
+              "x": 2.3,
               "y": 1.0
             }
           ],
@@ -356,31 +352,31 @@
           "playerId": "f2",
           "path": [
             {
-              "x": -9.4,
+              "x": 1.9,
               "y": 0.0
             },
             {
-              "x": -7.6,
+              "x": 0.1,
               "y": -2.4
             },
             {
-              "x": -6.8,
+              "x": -0.7,
               "y": -5.3
             },
             {
-              "x": -6.0,
+              "x": -1.5,
               "y": -6.9
             },
             {
-              "x": -5.2,
+              "x": -2.3,
               "y": -7.7
             },
             {
-              "x": -4.4,
+              "x": -3.1,
               "y": -7.3
             },
             {
-              "x": -4.4,
+              "x": -3.1,
               "y": -6.3
             }
           ],
@@ -398,15 +394,15 @@
           "playerId": "f2",
           "path": [
             {
-              "x": -3.6,
+              "x": -3.9,
               "y": 3.8
             },
             {
-              "x": -4.3,
+              "x": -3.2,
               "y": 5.0
             },
             {
-              "x": -4.9,
+              "x": -2.6,
               "y": 5.9
             }
           ],
@@ -424,19 +420,19 @@
           "playerId": "f2",
           "path": [
             {
-              "x": -4.0,
+              "x": -3.5,
               "y": 2.0
             },
             {
-              "x": -8.0,
+              "x": 0.5,
               "y": -1.5
             },
             {
-              "x": -11.3,
+              "x": 3.8,
               "y": -3.8
             },
             {
-              "x": -11.7,
+              "x": 4.2,
               "y": -5.0
             }
           ],
@@ -460,11 +456,11 @@
           "playerId": "f3",
           "path": [
             {
-              "x": -9.3,
+              "x": 1.8,
               "y": -5.0
             },
             {
-              "x": -8.1,
+              "x": 0.6,
               "y": -5.0
             }
           ],
@@ -488,11 +484,11 @@
           "playerId": "f4",
           "path": [
             {
-              "x": -10.5,
+              "x": 3.0,
               "y": -5.0
             },
             {
-              "x": -9.3,
+              "x": 1.8,
               "y": -5.0
             }
           ],
@@ -509,15 +505,15 @@
         "durationSec": 10,
         "seed": 1,
         "autonomous": true,
-        "homeAttacks": "right",
-        "layout": "zone",
+        "homeAttacks": "left",
+        "layout": "corner",
         "offside": false,
         "colors": {
           "home": "blue",
           "away": "red"
         }
       },
-      "notes": "Zonspel i ena änden. Uppställning: en kö vid tekningscirkelns övre del (F1, F3, ...) och en spelare (F2) vid förlängda mållinjen. Kön står längs cirkelns överkant ut mot sargen så att den inte är i vägen. Två däck: ett vid cirkeln ut mot sargen och ett bakom kön.\n\n1. F1 passar F2, F2 direkt tillbaka, F1 direkt tillbaka.\n2. F1 vänder till baklänges runt däcket.\n3. F2 passar F1, F1 direktpass tillbaka till F2 som börjar åka.\n4. F2 åker med pucken och passar F1 i fart.\n5. F1 åker runt däcket bakom kön och går på mål. F2 vänder till baklänges och blir försvarare: 1 mot 1.\n6. Efter avslutet blir F1 ny F2 och F3 blir F1.\n\nAtt titta efter: blicken upp, vändning, höftöppning, pass på bladet, passningslinjer."
+      "notes": "Ett hörn, halva zonen. Målet står en bit in från mitten, så att nästa hörn kan köra en egen övning med eget mål. Uppställning: en kö vid tekningscirkelns övre del (F1, F3, ...) och en spelare (F2) vid förlängda mållinjen. Kön står längs cirkelns överkant ut mot sargen så att den inte är i vägen. Två däck: ett vid cirkeln ut mot sargen och ett bakom kön.\n\n1. F1 passar F2, F2 direkt tillbaka, F1 direkt tillbaka.\n2. F1 vänder till baklänges runt däcket.\n3. F2 passar F1, F1 direktpass tillbaka till F2 som börjar åka.\n4. F2 åker med pucken och passar F1 i fart.\n5. F1 åker runt däcket bakom kön och går på mål. F2 vänder till baklänges och blir försvarare: 1 mot 1.\n6. Efter avslutet blir F1 ny F2 och F3 blir F1.\n\nAtt titta efter: blicken upp, vändning, höftöppning, pass på bladet, passningslinjer."
     },
     {
       "id": "passningar-och-vanda",
@@ -530,7 +526,7 @@
           "role": "F",
           "label": "F1",
           "pos": {
-            "x": 2.71,
+            "x": -4.79,
             "y": -9.28
           },
           "heading": 1.569
@@ -541,7 +537,7 @@
           "role": "F",
           "label": "F2",
           "pos": {
-            "x": 1.51,
+            "x": -5.99,
             "y": -9.58
           },
           "heading": 1.569,
@@ -553,7 +549,7 @@
           "role": "F",
           "label": "F4",
           "pos": {
-            "x": 0.31,
+            "x": -7.19,
             "y": -9.58
           },
           "heading": 1.569,
@@ -565,7 +561,7 @@
           "role": "F",
           "label": "F3",
           "pos": {
-            "x": 13.11,
+            "x": 5.61,
             "y": 4.83
           },
           "heading": -1.871,
@@ -577,7 +573,7 @@
           "role": "F",
           "label": "F5",
           "pos": {
-            "x": 11.93,
+            "x": 4.43,
             "y": 6.96
           },
           "heading": -1.871,
@@ -588,7 +584,7 @@
         {
           "id": "k1",
           "pos": {
-            "x": 1.51,
+            "x": -5.99,
             "y": -8.88
           }
         }
@@ -597,7 +593,7 @@
         {
           "id": "dack",
           "pos": {
-            "x": 9.8,
+            "x": 2.3,
             "y": -8.1
           }
         }
@@ -606,7 +602,7 @@
         {
           "id": "hinder1",
           "pos": {
-            "x": 2.73,
+            "x": -4.77,
             "y": -3.42
           },
           "angle": -1.5708
@@ -614,7 +610,7 @@
         {
           "id": "hinder2",
           "pos": {
-            "x": 7.32,
+            "x": -0.18,
             "y": -0.04
           },
           "angle": 0.0
@@ -622,7 +618,7 @@
         {
           "id": "hinder3",
           "pos": {
-            "x": 12.07,
+            "x": 4.57,
             "y": -3.92
           },
           "angle": -1.5708
@@ -632,7 +628,7 @@
         {
           "id": "mal",
           "pos": {
-            "x": 7.43,
+            "x": -0.07,
             "y": 6.25
           },
           "angle": -1.5708
@@ -645,19 +641,19 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 3.3,
+              "x": -4.2,
               "y": -8.38
             },
             {
-              "x": 3.53,
+              "x": -3.97,
               "y": -7.1
             },
             {
-              "x": 4.01,
+              "x": -3.49,
               "y": -4.39
             },
             {
-              "x": 4.31,
+              "x": -3.19,
               "y": -3.21
             }
           ],
@@ -676,28 +672,24 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 4.48,
+              "x": -3.02,
               "y": -1.55
             },
             {
-              "x": 3.89,
+              "x": -3.61,
               "y": 0.1
             },
             {
-              "x": 2.59,
+              "x": -4.91,
               "y": 0.58
             },
             {
-              "x": 1.41,
+              "x": -6.09,
               "y": -0.25
             },
             {
-              "x": 1.17,
-              "y": -2.02
-            },
-            {
-              "x": 1.29,
-              "y": -3.68
+              "x": -6.3,
+              "y": -1.1
             }
           ],
           "speed": "normal"
@@ -714,19 +706,27 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 1.52,
+              "x": -6.33,
+              "y": -2.02
+            },
+            {
+              "x": -6.21,
+              "y": -3.68
+            },
+            {
+              "x": -5.98,
               "y": -5.81
             },
             {
-              "x": 2.59,
+              "x": -4.91,
               "y": -7.42
             },
             {
-              "x": 4.36,
+              "x": -3.14,
               "y": -7.69
             },
             {
-              "x": 5.9,
+              "x": -1.6,
               "y": -7.37
             }
           ],
@@ -745,15 +745,15 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 7.08,
+              "x": -0.42,
               "y": -6.75
             },
             {
-              "x": 7.91,
+              "x": 0.41,
               "y": -5.33
             },
             {
-              "x": 8.26,
+              "x": 0.76,
               "y": -4.39
             }
           ],
@@ -783,11 +783,11 @@
           "playerId": "f2",
           "path": [
             {
-              "x": 1.51,
+              "x": -5.99,
               "y": -9.58
             },
             {
-              "x": 2.71,
+              "x": -4.79,
               "y": -9.28
             }
           ],
@@ -804,7 +804,7 @@
           "id": "f2-20",
           "kind": "wait",
           "playerId": "f2",
-          "seconds": 0.8
+          "seconds": 0.15
         },
         {
           "id": "f2-21",
@@ -830,11 +830,11 @@
           "playerId": "f4",
           "path": [
             {
-              "x": 0.31,
+              "x": -7.19,
               "y": -9.58
             },
             {
-              "x": 1.51,
+              "x": -5.99,
               "y": -9.58
             }
           ],
@@ -858,11 +858,11 @@
           "playerId": "f5",
           "path": [
             {
-              "x": 11.93,
+              "x": 4.43,
               "y": 6.96
             },
             {
-              "x": 13.11,
+              "x": 5.61,
               "y": 4.83
             }
           ],
@@ -880,19 +880,19 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 9.4,
+              "x": 1.9,
               "y": -3.0
             },
             {
-              "x": 10.1,
+              "x": 2.6,
               "y": -1.6
             },
             {
-              "x": 10.7,
+              "x": 3.2,
               "y": -0.7
             },
             {
-              "x": 11.3,
+              "x": 3.8,
               "y": -0.6
             }
           ],
@@ -911,7 +911,7 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 11.3,
+              "x": 3.8,
               "y": -1.3
             }
           ],
@@ -929,15 +929,15 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 10.5,
+              "x": 3.0,
               "y": -3.6
             },
             {
-              "x": 10.5,
+              "x": 3.0,
               "y": -5.2
             },
             {
-              "x": 10.6,
+              "x": 3.1,
               "y": -6.2
             }
           ],
@@ -956,43 +956,43 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 11.2,
+              "x": 3.7,
               "y": -7.4
             },
             {
-              "x": 11.2,
+              "x": 3.7,
               "y": -8.9
             },
             {
-              "x": 10.0,
+              "x": 2.5,
               "y": -9.6
             },
             {
-              "x": 8.6,
+              "x": 1.1,
               "y": -9.1
             },
             {
-              "x": 8.3,
+              "x": 0.8,
               "y": -7.7
             },
             {
-              "x": 8.6,
+              "x": 1.1,
               "y": -6.2
             },
             {
-              "x": 7.8,
+              "x": 0.3,
               "y": -4.2
             },
             {
-              "x": 6.6,
+              "x": -0.9,
               "y": -2.2
             },
             {
-              "x": 5.6,
+              "x": -1.9,
               "y": -0.3
             },
             {
-              "x": 5.4,
+              "x": -2.1,
               "y": 1.5
             }
           ],
@@ -1011,19 +1011,19 @@
           "playerId": "f1",
           "path": [
             {
-              "x": 5.4,
+              "x": -2.1,
               "y": 5.6
             },
             {
-              "x": 6.3,
+              "x": -1.2,
               "y": 8.4
             },
             {
-              "x": 8.4,
+              "x": 0.9,
               "y": 9.2
             },
             {
-              "x": 10.7,
+              "x": 3.2,
               "y": 8.1
             }
           ],
@@ -1047,11 +1047,11 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 13.4,
+              "x": 5.9,
               "y": 3.4
             },
             {
-              "x": 13.8,
+              "x": 6.3,
               "y": 1.6
             }
           ],
@@ -1070,11 +1070,11 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": 0.6
             },
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -0.4
             }
           ],
@@ -1092,15 +1092,15 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -1.6
             },
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -3.0
             },
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -4.4
             }
           ],
@@ -1119,11 +1119,11 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -5.6
             },
             {
-              "x": 14.0,
+              "x": 6.5,
               "y": -6.4
             }
           ],
@@ -1141,11 +1141,11 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 14.1,
+              "x": 6.6,
               "y": -7.4
             },
             {
-              "x": 13.8,
+              "x": 6.3,
               "y": -8.8
             }
           ],
@@ -1163,19 +1163,19 @@
           "playerId": "f3",
           "path": [
             {
-              "x": 12.6,
+              "x": 5.1,
               "y": -9.5
             },
             {
-              "x": 9.0,
+              "x": 1.5,
               "y": -9.7
             },
             {
-              "x": 5.5,
+              "x": -2.0,
               "y": -9.7
             },
             {
-              "x": 2.7,
+              "x": -4.8,
               "y": -9.7
             }
           ],
@@ -1193,14 +1193,14 @@
         "seed": 1,
         "autonomous": true,
         "homeAttacks": "left",
-        "layout": "zone",
+        "layout": "corner",
         "offside": false,
         "colors": {
           "home": "blue",
           "away": "red"
         }
       },
-      "notes": "Uppställning: en kö vid blålinjen (F1, F2, ...) och en kö i hörnet (F3, ...). Tre hinder, ett däck vid blålinjen och en extra målbur vid tekningscirkeln.\n\n1. F1 startar framåt, vänder till baklänges och får pass från F2 i kön.\n2. F1 driver pucken runt hindret och passar F2.\n3. F1 åker i mitten, vänder till baklänges och får pass av F2.\n4. F1 vänder och passar F3 i andra kön.\n5. F3 tar emot i fart längs sargen. F1 vänder snävt på insidan och får pucken av F3.\n6. Väggspel runt hindret: F1 spelar upp till F3 innan hindret, båda åker på var sin sida om hindret, och F3 spelar tillbaka efter hindret. F3 ska vara ett steg före och passa framåt.\n7. F1 åker runt däcket och på avslut. F3 väntar tills F1 har rundat däcket och åker sedan till kön vid blålinjen.\n\nSyfte: skridskoåkning, huvudet upp, passa på bladet."
+      "notes": "Uppställning: en kö vid blålinjen (F1, F2, ...) och en kö i hörnet (F3, ...). Tre hinder, ett däck vid blålinjen och en extra målbur vid tekningscirkeln.\n\n1. F1 startar framåt, vänder till baklänges och får pass från F2 i kön.\n2. F1 driver pucken runt hindret och passar tillbaka till F2 så fort hindret är rundat.\n3. F2 spelar direkt tillbaka, så att F1 får pucken medan hen fortfarande åker framåt. F1 åker sedan in i mitten.\n4. F1 vänder och passar F3 i andra kön.\n5. F3 tar emot i fart längs sargen. F1 vänder snävt på insidan och får pucken av F3.\n6. Väggspel runt hindret: F1 spelar upp till F3 innan hindret, båda åker på var sin sida om hindret, och F3 spelar tillbaka efter hindret. F3 ska vara ett steg före och passa framåt.\n7. F1 åker runt däcket och på avslut. F3 väntar tills F1 har rundat däcket och åker sedan till kön vid blålinjen.\n\nSyfte: skridskoåkning, huvudet upp, passa på bladet."
     },
     {
       "id": "2-mot-2-passningsmatch",
@@ -1213,7 +1213,7 @@
           "role": "D",
           "label": "D1",
           "pos": {
-            "x": 3.87,
+            "x": -3.63,
             "y": -4.67
           },
           "heading": 1.57
@@ -1224,7 +1224,7 @@
           "role": "D",
           "label": "D2",
           "pos": {
-            "x": 9.75,
+            "x": 2.25,
             "y": 0.54
           },
           "heading": 1.57
@@ -1235,7 +1235,7 @@
           "role": "F",
           "label": "F1",
           "pos": {
-            "x": 7.05,
+            "x": -0.45,
             "y": 0.39
           },
           "heading": -1.57
@@ -1246,7 +1246,7 @@
           "role": "F",
           "label": "F2",
           "pos": {
-            "x": 11.07,
+            "x": 3.57,
             "y": -4.83
           },
           "heading": -1.57
@@ -1257,7 +1257,7 @@
           "role": "D",
           "label": "D",
           "pos": {
-            "x": 2.95,
+            "x": -4.55,
             "y": 7.33
           },
           "heading": -1.57,
@@ -1269,7 +1269,7 @@
           "role": "D",
           "label": "D",
           "pos": {
-            "x": 7.05,
+            "x": -0.45,
             "y": 7.33
           },
           "heading": -1.57,
@@ -1281,7 +1281,7 @@
           "role": "D",
           "label": "D",
           "pos": {
-            "x": 10.66,
+            "x": 3.16,
             "y": 7.33
           },
           "heading": -1.57,
@@ -1293,7 +1293,7 @@
           "role": "F",
           "label": "F",
           "pos": {
-            "x": 2.95,
+            "x": -4.55,
             "y": -9.6
           },
           "heading": 1.57,
@@ -1305,7 +1305,7 @@
           "role": "F",
           "label": "F",
           "pos": {
-            "x": 7.58,
+            "x": 0.08,
             "y": -9.6
           },
           "heading": 1.57,
@@ -1317,7 +1317,7 @@
           "role": "F",
           "label": "F",
           "pos": {
-            "x": 12.23,
+            "x": 4.73,
             "y": -9.6
           },
           "heading": 1.57,
@@ -1329,7 +1329,7 @@
           "role": "C",
           "label": "T",
           "pos": {
-            "x": 0.59,
+            "x": -6.91,
             "y": -2.83
           },
           "heading": 0
@@ -1339,14 +1339,14 @@
         {
           "id": "k1",
           "pos": {
-            "x": 9.75,
+            "x": 2.25,
             "y": -0.11
           }
         },
         {
           "id": "r0",
           "pos": {
-            "x": 1.29,
+            "x": -6.21,
             "y": -3.13
           },
           "spare": true
@@ -1354,7 +1354,7 @@
         {
           "id": "r1",
           "pos": {
-            "x": 1.59,
+            "x": -5.91,
             "y": -3.13
           },
           "spare": true
@@ -1362,7 +1362,7 @@
         {
           "id": "r2",
           "pos": {
-            "x": 1.29,
+            "x": -6.21,
             "y": -2.83
           },
           "spare": true
@@ -1370,7 +1370,7 @@
         {
           "id": "r3",
           "pos": {
-            "x": 1.59,
+            "x": -5.91,
             "y": -2.83
           },
           "spare": true
@@ -1383,12 +1383,12 @@
         "seed": 6,
         "autonomous": true,
         "homeAttacks": "left",
-        "layout": "zone",
+        "layout": "corner",
         "offside": false,
         "area": {
-          "x0": 0.5,
+          "x0": -7.0,
           "y0": -9.2,
-          "x1": 14.5,
+          "x1": 7.0,
           "y1": 6.0
         }
       },
@@ -1405,7 +1405,7 @@
           "role": "F",
           "label": "1",
           "pos": {
-            "x": 9.58,
+            "x": 2.08,
             "y": 1.05
           },
           "heading": -1.27
@@ -1416,7 +1416,7 @@
           "role": "F",
           "label": "2",
           "pos": {
-            "x": 7.6,
+            "x": 0.1,
             "y": 2.88
           },
           "heading": 2.92
@@ -1427,7 +1427,7 @@
           "role": "F",
           "label": "3",
           "pos": {
-            "x": 5.02,
+            "x": -2.48,
             "y": 2.08
           },
           "heading": 0.82
@@ -1438,7 +1438,7 @@
           "role": "F",
           "label": "4",
           "pos": {
-            "x": 4.42,
+            "x": -3.08,
             "y": -0.55
           },
           "heading": 5.01
@@ -1449,7 +1449,7 @@
           "role": "F",
           "label": "5",
           "pos": {
-            "x": 6.4,
+            "x": -1.1,
             "y": -2.38
           },
           "heading": 2.92
@@ -1460,7 +1460,7 @@
           "role": "F",
           "label": "6",
           "pos": {
-            "x": 8.98,
+            "x": 1.48,
             "y": -1.58
           },
           "heading": 7.11
@@ -1470,42 +1470,42 @@
         {
           "id": "k1",
           "pos": {
-            "x": 9.74,
+            "x": 2.24,
             "y": 0.52
           }
         },
         {
           "id": "k2",
           "pos": {
-            "x": 7.06,
+            "x": -0.44,
             "y": 3.0
           }
         },
         {
           "id": "k3",
           "pos": {
-            "x": 5.39,
+            "x": -2.11,
             "y": 2.49
           }
         },
         {
           "id": "k4",
           "pos": {
-            "x": 4.58,
+            "x": -2.92,
             "y": -1.07
           }
         },
         {
           "id": "k5",
           "pos": {
-            "x": 5.86,
+            "x": -1.64,
             "y": -2.26
           }
         },
         {
           "id": "k6",
           "pos": {
-            "x": 9.35,
+            "x": 1.85,
             "y": -1.18
           }
         }
@@ -1518,47 +1518,47 @@
           "playerId": "s1",
           "path": [
             {
-              "x": 7.73,
+              "x": 0.23,
               "y": 0.46
             },
             {
-              "x": 8.56,
+              "x": 1.06,
               "y": 3.09
             },
             {
-              "x": 6.54,
+              "x": -0.96,
               "y": 3.39
             },
             {
-              "x": 6.86,
+              "x": -0.64,
               "y": 1.46
             },
             {
-              "x": 9.4,
+              "x": 1.9,
               "y": 2.57
             },
             {
-              "x": 9.33,
+              "x": 1.83,
               "y": -0.32
             },
             {
-              "x": 10.64,
+              "x": 3.14,
               "y": 0.92
             },
             {
-              "x": 9.87,
+              "x": 2.37,
               "y": 2.58
             },
             {
-              "x": 8.4,
+              "x": 0.9,
               "y": 3.67
             },
             {
-              "x": 6.59,
+              "x": -0.91,
               "y": 3.93
             },
             {
-              "x": 4.88,
+              "x": -2.62,
               "y": 3.28
             }
           ],
@@ -1570,11 +1570,11 @@
           "playerId": "s1",
           "path": [
             {
-              "x": 9.9,
+              "x": 2.4,
               "y": 4.55
             },
             {
-              "x": 13.5,
+              "x": 6.0,
               "y": -1.6
             }
           ],
@@ -1592,43 +1592,43 @@
           "playerId": "s2",
           "path": [
             {
-              "x": 5.18,
+              "x": -2.32,
               "y": 2.63
             },
             {
-              "x": 3.8,
+              "x": -3.7,
               "y": 0.78
             },
             {
-              "x": 5.72,
+              "x": -1.78,
               "y": 0.35
             },
             {
-              "x": 8.36,
+              "x": 0.86,
               "y": -0.94
             },
             {
-              "x": 7.51,
+              "x": 0.01,
               "y": -3.09
             },
             {
-              "x": 6.33,
+              "x": -1.17,
               "y": -1.63
             },
             {
-              "x": 9.07,
+              "x": 1.57,
               "y": -1.32
             },
             {
-              "x": 9.69,
+              "x": 2.19,
               "y": 0.62
             },
             {
-              "x": 7.32,
+              "x": -0.18,
               "y": -0.07
             },
             {
-              "x": 7.98,
+              "x": 0.48,
               "y": 1.92
             }
           ],
@@ -1640,7 +1640,7 @@
           "playerId": "s2",
           "targetId": "s6",
           "awayFrom": {
-            "x": 7.0,
+            "x": -0.5,
             "y": 0.25
           },
           "speed": "normal"
@@ -1651,7 +1651,7 @@
           "playerId": "s2",
           "path": [
             {
-              "x": 8.7,
+              "x": 1.2,
               "y": 1.93
             }
           ],
@@ -1663,19 +1663,19 @@
           "playerId": "s3",
           "path": [
             {
-              "x": 6.24,
+              "x": -1.26,
               "y": 0.67
             },
             {
-              "x": 4.34,
+              "x": -3.16,
               "y": -0.68
             },
             {
-              "x": 6.16,
+              "x": -1.34,
               "y": -2.55
             },
             {
-              "x": 7.05,
+              "x": -0.45,
               "y": -0.14
             }
           ],
@@ -1687,7 +1687,7 @@
           "playerId": "s3",
           "targetId": "s4",
           "awayFrom": {
-            "x": 7.0,
+            "x": -0.5,
             "y": 0.25
           },
           "speed": "normal"
@@ -1698,31 +1698,31 @@
           "playerId": "s3",
           "path": [
             {
-              "x": 4.4,
+              "x": -3.1,
               "y": 1.19
             },
             {
-              "x": 4.46,
+              "x": -3.04,
               "y": -1.44
             },
             {
-              "x": 3.81,
+              "x": -3.69,
               "y": -1.62
             },
             {
-              "x": 3.3,
+              "x": -4.2,
               "y": 0.14
             },
             {
-              "x": 3.7,
+              "x": -3.8,
               "y": 1.93
             },
             {
-              "x": 4.91,
+              "x": -2.59,
               "y": 3.3
             },
             {
-              "x": 6.63,
+              "x": -0.87,
               "y": 3.93
             }
           ],
@@ -1734,11 +1734,11 @@
           "playerId": "s3",
           "path": [
             {
-              "x": 2.27,
+              "x": -5.23,
               "y": 2.65
             },
             {
-              "x": 13.5,
+              "x": 6.0,
               "y": 0.1
             }
           ],
@@ -1756,39 +1756,39 @@
           "playerId": "s4",
           "path": [
             {
-              "x": 6.84,
+              "x": -0.66,
               "y": 0.73
             },
             {
-              "x": 5.48,
+              "x": -2.02,
               "y": 2.96
             },
             {
-              "x": 3.98,
+              "x": -3.52,
               "y": 1.01
             },
             {
-              "x": 4.75,
+              "x": -2.75,
               "y": -0.66
             },
             {
-              "x": 3.36,
+              "x": -4.14,
               "y": 0.89
             },
             {
-              "x": 4.11,
+              "x": -3.39,
               "y": 2.56
             },
             {
-              "x": 5.57,
+              "x": -1.93,
               "y": 3.66
             },
             {
-              "x": 7.38,
+              "x": -0.12,
               "y": 3.93
             },
             {
-              "x": 9.1,
+              "x": 1.6,
               "y": 3.3
             }
           ],
@@ -1800,11 +1800,11 @@
           "playerId": "s4",
           "path": [
             {
-              "x": 5.33,
+              "x": -2.17,
               "y": 5.22
             },
             {
-              "x": 13.3,
+              "x": 5.8,
               "y": -3.3
             }
           ],
@@ -1822,31 +1822,31 @@
           "playerId": "s5",
           "path": [
             {
-              "x": 7.28,
+              "x": -0.22,
               "y": -0.67
             },
             {
-              "x": 9.4,
+              "x": 1.9,
               "y": -1.2
             },
             {
-              "x": 9.55,
+              "x": 2.05,
               "y": -2.43
             },
             {
-              "x": 7.96,
+              "x": 0.46,
               "y": -3.32
             },
             {
-              "x": 6.13,
+              "x": -1.37,
               "y": -3.35
             },
             {
-              "x": 4.51,
+              "x": -2.99,
               "y": -2.49
             },
             {
-              "x": 3.5,
+              "x": -4.0,
               "y": -0.96
             }
           ],
@@ -1858,11 +1858,11 @@
           "playerId": "s5",
           "path": [
             {
-              "x": 7.99,
+              "x": 0.49,
               "y": -4.9
             },
             {
-              "x": 12.9,
+              "x": 5.4,
               "y": -5.0
             }
           ],
@@ -1880,7 +1880,7 @@
           "playerId": "s6",
           "path": [
             {
-              "x": 6.6,
+              "x": -0.9,
               "y": -0.24
             }
           ],
@@ -1892,7 +1892,7 @@
           "playerId": "s6",
           "targetId": "s5",
           "awayFrom": {
-            "x": 7.0,
+            "x": -0.5,
             "y": 0.25
           },
           "speed": "normal"
@@ -1903,15 +1903,15 @@
           "playerId": "s6",
           "path": [
             {
-              "x": 9.54,
+              "x": 2.04,
               "y": -0.88
             },
             {
-              "x": 10.18,
+              "x": 2.68,
               "y": 0.9
             },
             {
-              "x": 7.79,
+              "x": 0.29,
               "y": 1.94
             }
           ],
@@ -1923,7 +1923,7 @@
           "playerId": "s6",
           "targetId": "s1",
           "awayFrom": {
-            "x": 7.0,
+            "x": -0.5,
             "y": 0.25
           },
           "speed": "normal"
@@ -1934,7 +1934,7 @@
           "playerId": "s6",
           "path": [
             {
-              "x": 6.52,
+              "x": -0.98,
               "y": 2.02
             }
           ],
@@ -1946,7 +1946,7 @@
           "playerId": "s6",
           "targetId": "s3",
           "awayFrom": {
-            "x": 7.0,
+            "x": -0.5,
             "y": 0.25
           },
           "speed": "normal"
@@ -1957,27 +1957,27 @@
           "playerId": "s6",
           "path": [
             {
-              "x": 4.43,
+              "x": -3.07,
               "y": -0.5
             },
             {
-              "x": 3.57,
+              "x": -3.93,
               "y": 1.63
             },
             {
-              "x": 4.65,
+              "x": -2.85,
               "y": 3.11
             },
             {
-              "x": 6.31,
+              "x": -1.19,
               "y": 3.89
             },
             {
-              "x": 8.14,
+              "x": 0.64,
               "y": 3.77
             },
             {
-              "x": 9.69,
+              "x": 2.19,
               "y": 2.79
             }
           ],
@@ -1989,11 +1989,11 @@
           "playerId": "s6",
           "path": [
             {
-              "x": 5.74,
+              "x": -1.76,
               "y": 5.35
             },
             {
-              "x": 13.4,
+              "x": 5.9,
               "y": 1.8
             }
           ],
@@ -2011,7 +2011,7 @@
         "seed": 1,
         "autonomous": true,
         "homeAttacks": "left",
-        "layout": "zone",
+        "layout": "corner",
         "offside": false,
         "colors": {
           "home": "blue",

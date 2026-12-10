@@ -76,7 +76,8 @@ function zoneOutline(f: Field) {
   const hx = f.halfLength
   const hy = f.halfWidth
   const r = f.cornerBottom
-  return `M ${-hx} ${-hy} H ${hx} V ${hy - r} A ${r} ${r} 0 0 1 ${hx - r} ${hy} H ${-hx + r} A ${r} ${r} 0 0 1 ${-hx} ${hy - r} Z`
+  const left = f.squareLeft ? `H ${-hx}` : `H ${-hx + r} A ${r} ${r} 0 0 1 ${-hx} ${hy - r}`
+  return `M ${-hx} ${-hy} H ${hx} V ${hy - r} A ${r} ${r} 0 0 1 ${hx - r} ${hy} ${left} Z`
 }
 
 function zoneLineSpan(f: Field, y: number) {
@@ -110,6 +111,29 @@ function ZoneRink({ field }: { field: Field }) {
   )
 }
 
+function CornerRink({ field }: { field: Field }) {
+  const hy = field.halfWidth
+  const goalLineY = hy - R.endToGoalLine
+  const dotY = hy - R.endToDot
+  const span = zoneLineSpan(field, goalLineY)
+  const c = R.creaseR
+  const gx = -field.goalLineX
+  return (
+    <g>
+      <clipPath id="corner-clip">
+        <path d={zoneOutline(field)} />
+      </clipPath>
+      <path d={zoneOutline(field)} fill="var(--ice)" />
+      <g clipPath="url(#corner-clip)">
+        <line x1={-field.halfLength} x2={span} y1={goalLineY} y2={goalLineY} stroke={RED} strokeWidth={0.05} opacity={0.5} />
+        <path d={`M ${gx - c} ${goalLineY} A ${c} ${c} 0 0 1 ${gx + c} ${goalLineY} Z`} fill="#bfe3f7" stroke={RED} strokeWidth={0.05} opacity={0.35} />
+        <FaceoffCircle x={R.endDotY - field.halfLength} y={dotY} />
+      </g>
+      <path d={zoneOutline(field)} fill="none" stroke="#1f2937" strokeWidth={0.3} />
+    </g>
+  )
+}
+
 function FloorballRink({ field }: { field: Field }) {
   const hx = field.halfLength
   const hy = field.halfWidth
@@ -125,6 +149,7 @@ function FloorballRink({ field }: { field: Field }) {
 
 function RinkLinesImpl({ field }: { field: Field }) {
   if (field.layout === 'zone') return <ZoneRink field={field} />
+  if (field.layout === 'corner') return <CornerRink field={field} />
   if (field.layout === 'floorball') return <FloorballRink field={field} />
   return <FullRink />
 }

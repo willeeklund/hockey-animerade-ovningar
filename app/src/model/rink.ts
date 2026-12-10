@@ -32,12 +32,14 @@ export interface Field {
   goalLineX: number
   blueLineX: number | null
   goalY: number
+  squareLeft?: boolean
 }
 
 export const FIELDS: Record<Layout, Field> = {
   full: { layout: 'full', halfLength: 30, halfWidth: 15, cornerTop: RINK.cornerR, cornerBottom: RINK.cornerR, goalLineX: RINK.goalLineX, blueLineX: RINK.blueLineX, goalY: 0 },
   floorball: { layout: 'floorball', halfLength: 20, halfWidth: 10, cornerTop: FLOORBALL.cornerR, cornerBottom: FLOORBALL.cornerR, goalLineX: FLOORBALL.goalLineX, blueLineX: null, goalY: 0 },
   zone: { layout: 'zone', halfLength: 15, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 12, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToDot },
+  corner: { layout: 'corner', halfLength: 7.5, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 4, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToGoalLine, squareLeft: true },
 }
 
 export const TEAM_COLORS: Record<TeamColor, { label: string; fill: string; ink: string }> = {
@@ -60,7 +62,10 @@ export function goalCenter(f: Field, side: Side): Vec {
 
 export const DEFAULT_GOAL_IDS: Record<Side, string> = { left: 'goal-left', right: 'goal-right' }
 
+export const cornerCornerR = (f: Field, p: Vec) => (p.y < 0 ? f.cornerTop : f.squareLeft && p.x < 0 ? 0 : f.cornerBottom)
+
 export function defaultGoals(f: Field): Goal[] {
+  if (f.layout === 'corner') return [{ id: DEFAULT_GOAL_IDS.left, pos: { x: -f.goalLineX, y: f.goalY }, angle: -Math.PI / 2 }]
   return [
     { id: DEFAULT_GOAL_IDS.left, pos: goalCenter(f, 'left'), angle: 0 },
     { id: DEFAULT_GOAL_IDS.right, pos: goalCenter(f, 'right'), angle: Math.PI },
@@ -108,8 +113,7 @@ export function defendSide(team: Team, settings: ScenarioSettings): Side {
 export function clampToField(f: Field, p: Vec, margin: number): { pos: Vec; normal: Vec | null } {
   const hx = f.halfLength - margin
   const hy = f.halfWidth - margin
-  const cornerR = p.y < 0 ? f.cornerTop : f.cornerBottom
-  const r = cornerR - margin
+  const r = cornerCornerR(f, p) - margin
   const ax = Math.abs(p.x)
   const ay = Math.abs(p.y)
   if (r > 0 && ax > hx - r && ay > hy - r) {
