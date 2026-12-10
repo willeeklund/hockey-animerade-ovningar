@@ -184,7 +184,7 @@ export const useEditor = create<EditorState>((set, get) => {
     playing: false,
     previewing: false,
     rate: 1,
-    showPaths: true,
+    showPaths: false,
     showTrails: true,
     showDetails: false,
     activeRound: 0,

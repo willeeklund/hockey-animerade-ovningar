@@ -345,6 +345,9 @@ export function markIntent(w: World, p: PlayerRt, man: PlayerRt): Intent {
     return { target: add(man.pos, mul(toGoal, gap + 1.2)), speed: Math.min(SPEEDS.fast, retreat + 1), face: puck.pos, back: true }
   }
   const speed = Math.min(SPEEDS.fast, len(man.vel) + 2.5 * dist(p.pos, mark.pos))
+  if (puck?.carrierId === man.id && gap > 0 && dot(man.vel, toGoal) > 2) {
+    return { target: mark.pos, speed, face: lerp(man.pos, sub(p.pos, mul(toGoal, 3)), 0.5), back: true }
+  }
   return { target: mark.pos, speed, face: mark.face, back: true }
 }
 
