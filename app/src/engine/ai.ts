@@ -13,7 +13,8 @@ export interface BotDecision {
 }
 
 const skaters = (w: World, team: Team) => w.players.filter((p) => p.team === team && p.role !== 'G' && p.role !== 'C')
-const opponentsOf = (w: World, team: Team) => w.players.filter((p) => p.team !== team && p.role !== 'C')
+const opponentsOf = (w: World, team: Team) => w.players.filter((p) => p.team !== team && p.role !== 'C' && !p.support)
+const fielded = (w: World, team: Team) => skaters(w, team).filter((p) => !p.support)
 
 export interface GoalRef {
   pos: Vec
@@ -180,11 +181,14 @@ function openSpot(w: World, p: PlayerRt, carrierPos: Vec | null): Vec {
   const opps = opponentsOf(w, p.team).filter((o) => o.role !== 'G')
   const mates = skaters(w, p.team).filter((q) => q.id !== p.id)
   const f = w.field
-  const step = 2.5
+  const area = w.scenario.settings.area
+  const step = area ? 1.5 : 2.5
+  const xs = [area ? Math.min(area.x0, area.x1) + 1 : -f.halfLength + 2, area ? Math.max(area.x0, area.x1) - 1 : f.halfLength - 2]
+  const ys = [area ? Math.min(area.y0, area.y1) + 1 : -f.halfWidth + 2, area ? Math.max(area.y0, area.y1) - 1 : f.halfWidth - 2]
   let best = p.pos
   let bestScore = -Infinity
-  for (let x = -f.halfLength + 2; x <= f.halfLength - 2; x += step) {
-    for (let y = -f.halfWidth + 2; y <= f.halfWidth - 2; y += step) {
+  for (let x = xs[0]; x <= xs[1]; x += step) {
+    for (let y = ys[0]; y <= ys[1]; y += step) {
       const c = { x, y }
       if (clampToField(f, c, 1.5).normal) continue
       let score = Math.min(8, nearestDist(c, opps)) - 0.25 * dist(c, p.pos)
@@ -227,7 +231,8 @@ function keepAwayCarrier(w: World, p: PlayerRt): BotDecision {
         best = q
       }
     }
-    if (best && (bestScore > mine + 1.5 || (pressured && bestScore > 2.5))) {
+    const quick = !!w.scenario.settings.area && w.t - p.holdSince > 1.2
+    if (best && (bestScore > mine + 1.5 || (pressured && bestScore > 2.5) || quick)) {
       return { intent: hold(p), act: { kind: 'pass', to: best } }
     }
   }
@@ -281,7 +286,7 @@ function defendFor(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | n
 function supportIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | null): Intent {
   const g = attackGoalRef(w, p.team, carrierPos)
   const dirX = attackSide(p.team, w.scenario.settings) === 'right' ? 1 : -1
-  const mates = skaters(w, p.team).filter((q) => q.id !== carrierId)
+  const mates = fielded(w, p.team).filter((q) => q.id !== carrierId)
   const fs = mates.filter((q) => q.role === 'F')
   const ds = mates.filter((q) => q.role === 'D')
   let target: Vec
@@ -354,7 +359,7 @@ export function markIntent(w: World, p: PlayerRt, man: PlayerRt): Intent {
 function defendIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | null, press = true): Intent {
   const g = ownGoalRef(w, p.team, carrierPos)
   const own = g.pos
-  const defenders = skaters(w, p.team)
+  const defenders = fielded(w, p.team)
   const presser = press ? [...defenders].sort((a, b) => dist(a.pos, carrierPos) - dist(b.pos, carrierPos) || a.id.localeCompare(b.id))[0] : undefined
 
   if (presser?.id === p.id) {
@@ -365,7 +370,7 @@ function defendIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string 
     return { target, speed: SPEEDS.fast, face: carrierPos, back: true }
   }
 
-  const attackers = skaters(w, p.team === 'home' ? 'away' : 'home')
+  const attackers = fielded(w, p.team === 'home' ? 'away' : 'home')
     .filter((a) => a.id !== carrierId)
     .sort((a, b) => dist(a.pos, own) - dist(b.pos, own) || a.id.localeCompare(b.id))
   const free = defenders.filter((d) => d.id !== presser?.id)
@@ -393,6 +398,34 @@ function defendIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string 
   return { target: slot, speed: arrive(p, slot, SPEEDS.normal), face: carrierPos }
 }
 
+const SUPPORT_HOLD = 0.7
+const SUPPORT_SLIDE = 3.5
+
+function supportPlayerDecision(w: World, p: PlayerRt, puck: PuckRt): BotDecision {
+  const anchor = p.anchor ?? p.pos
+  const n = norm(sub({ x: 0, y: 0 }, anchor))
+  const along = { x: -n.y, y: n.x }
+  if (puck.carrierId === p.id) {
+    const opps = opponentsOf(w, p.team)
+    const patient = w.t - p.holdSince > SUPPORT_HOLD * 3
+    const mates = fielded(w, p.team).filter((q) => laneOpen(p.pos, q.pos, opps, patient ? 0.6 : 1.2) && !wallBlocks(p.pos, q.pos, w.walls) && !wallBlocks(p.pos, q.pos, w.goalWalls))
+    const best = mates.sort((a, b) => nearestDist(b.pos, opps.filter((o) => o.role !== 'G')) - nearestDist(a.pos, opps.filter((o) => o.role !== 'G')))[0]
+    if (best && w.t - p.holdSince > SUPPORT_HOLD && w.t - p.lastDecision > 0.3) return { intent: hold(p, best.pos), act: { kind: 'pass', to: best } }
+    if (best) return { intent: hold(p, best.pos) }
+    const mate = fielded(w, p.team).sort((a, b) => dist(a.pos, p.pos) - dist(b.pos, p.pos))[0]
+    if (!mate) return { intent: hold(p) }
+    const side = dot(sub(mate.pos, anchor), along) >= 0 ? 1 : -1
+    const target = add(anchor, mul(along, side * SUPPORT_SLIDE * 1.3))
+    return { intent: { target, speed: arrive(p, target, SPEEDS.slow), face: mate.pos } }
+  }
+  if (!puck.carrierId && dist(puck.pos, p.pos) < 2.5 && dist(puck.pos, anchor) < 4) {
+    return { intent: { target: puck.pos, speed: SPEEDS.normal, face: puck.pos } }
+  }
+  const slide = clamp(dot(sub(puck.pos, anchor), along) * 0.6, -SUPPORT_SLIDE, SUPPORT_SLIDE)
+  const target = add(anchor, mul(along, slide))
+  return { intent: { target, speed: arrive(p, target, SPEEDS.normal), face: puck.pos } }
+}
+
 export function botDecision(w: World, p: PlayerRt): BotDecision {
   const puck = focusPuck(w, p)
   if (p.role === 'G') {
@@ -409,8 +442,12 @@ export function botDecision(w: World, p: PlayerRt): BotDecision {
     return { intent }
   }
   if (!puck) return { intent: hold(p) }
+  if (p.support) return supportPlayerDecision(w, p, puck)
 
   const carrier = playerById(w, puck.carrierId)
+  if (carrier?.support && carrier.id !== p.id) {
+    return { intent: carrier.team === p.team ? supportFor(w, p, puck.pos, carrier.id) : defendFor(w, p, puck.pos, carrier.id, false) }
+  }
   if (carrier?.role === 'C') {
     return { intent: carrier.team === p.team ? supportFor(w, p, puck.pos, null) : defendFor(w, p, puck.pos, null, false) }
   }
@@ -421,7 +458,7 @@ export function botDecision(w: World, p: PlayerRt): BotDecision {
     }
   }
 
-  const chaser = skaters(w, p.team).sort((a, b) => dist(a.pos, puck.pos) - dist(b.pos, puck.pos) || a.id.localeCompare(b.id))[0]
+  const chaser = fielded(w, p.team).sort((a, b) => dist(a.pos, puck.pos) - dist(b.pos, puck.pos) || a.id.localeCompare(b.id))[0]
   if (chaser?.id === p.id && !(puck.intended && playerById(w, puck.intended)?.team === p.team && puck.intended !== p.id)) {
     return { intent: { target: add(puck.pos, mul(puck.vel, 0.3)), speed: SPEEDS.fast, face: puck.pos } }
   }

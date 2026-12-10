@@ -73,6 +73,10 @@ button.danger { color: #b91c1c; width: 100%; }
   border-right: 1px solid var(--line);
   background: #f8fafc;
 }
+.app.side-collapsed { grid-template-columns: 44px 1fr; }
+.sidebar.collapsed { padding: 10px 4px; align-items: center; }
+.summary-extra { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.side-toggle { padding: 2px 9px; font-size: 16px; line-height: 1.2; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .panel h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }

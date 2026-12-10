@@ -49,6 +49,8 @@ const CORNER_ACCEL = 7
 const POKE_INTERVAL = 0.4
 const POKE_FORWARD = 0.3
 const POKE_BACKWARD = 0.6
+const POKE_HIT = 1.45
+const POKE_GIVE_UP = 4
 const POST_MARGIN = 0.1
 const AIM_CLEARANCE = 0.55
 const SHOT_SPREAD = 0.12
@@ -96,6 +98,8 @@ export function createWorld(s: Scenario): World {
     team: p.team,
     role: p.role,
     neutral: p.neutral,
+    support: p.support,
+    anchor: p.support ? { ...p.pos } : undefined,
     pos: { ...p.pos },
     vel: { x: 0, y: 0 },
     heading: p.heading,
@@ -281,7 +285,23 @@ function scriptIntent(w: World, p: PlayerRt): Intent | null {
       const nk = nextKind(p)
       const flowsOn = nk === 'skate' || nk === 'pass' || nk === 'shoot' || nk === 'mark' || (!nk && w.scenario.settings.autonomous)
       if (!flowsOn) speed = Math.min(speed, Math.sqrt(2 * 4.5 * remaining) + 0.4)
+      if (a.backward) return { target, speed, scripted: true, back: true, face: sub(p.pos, sub(target, p.pos)) }
       return { target, speed, scripted: true }
+    }
+    if (a.kind === 'poke') {
+      const man = playerById(w, a.targetId)
+      const puck = man && puckCarriedBy(w, man.id)
+      if (!man || !puck || w.t - p.idxStart > POKE_GIVE_UP) {
+        advance(w, p)
+        continue
+      }
+      if (dist(p.pos, puck.pos) < POKE_HIT) {
+        knockAway(w, p, man, puck, a.awayFrom)
+        advance(w, p)
+        continue
+      }
+      const lead = add(puck.pos, mul(man.vel, 0.25))
+      return { target: lead, speed: SPEEDS[a.speed ?? 'normal'], face: puck.pos, scripted: true }
     }
     if (a.kind === 'mark') {
       const man = playerById(w, a.targetId)
@@ -479,6 +499,24 @@ function collectSpare(w: World, puck: PuckRt, all: PuckRt[]) {
   }
 }
 
+function knockAway(w: World, p: PlayerRt, victim: PlayerRt, puck: PuckRt, from?: Vec) {
+  const push = norm(sub(puck.pos, p.pos))
+  const base = from ? norm(add(norm(sub(puck.pos, from)), mul(push, 0.4))) : push
+  const ang = (w.rng() - 0.5) * 0.9
+  const c = Math.cos(ang)
+  const s = Math.sin(ang)
+  puck.carrierId = null
+  puck.vel = mul({ x: base.x * c - base.y * s, y: base.x * s + base.y * c }, 2.0 + w.rng() * 0.8)
+  puck.noPickup = { [victim.id]: w.t + 1.2, [p.id]: w.t + 1.2 }
+  puck.intended = null
+  puck.scripted = false
+  puck.lastTeam = p.team
+  p.lastPoke = w.t
+  victim.lastDecision = w.t
+  w.events.push({ t: w.t, kind: 'steal', playerId: p.id })
+  if (victim.actions[victim.idx]?.kind === 'skate' && victim.idx < victim.actions.length - 1) advance(w, victim)
+}
+
 function canPoke(w: World, p: PlayerRt) {
   const a = p.actions[p.idx]
   if (a?.kind === 'mark' || a?.kind === 'play') return true
@@ -488,10 +526,10 @@ function canPoke(w: World, p: PlayerRt) {
 function pokeChecks(w: World) {
   for (const puck of w.pucks) {
     const carrier = playerById(w, puck.carrierId)
-    if (!carrier || carrier.role === 'G' || carrier.role === 'C' || w.t - carrier.holdSince < 0.4) continue
+    if (!carrier || carrier.role === 'G' || carrier.role === 'C' || carrier.support || w.t - carrier.holdSince < 0.4) continue
     if (carrier.idx < carrier.actions.length && !playing(carrier)) continue
     for (const o of w.players) {
-      if (o.team === carrier.team || o.role === 'G' || o.role === 'C' || puckCarriedBy(w, o.id) || !canPoke(w, o)) continue
+      if (o.team === carrier.team || o.role === 'G' || o.role === 'C' || o.support || puckCarriedBy(w, o.id) || !canPoke(w, o)) continue
       if (w.t - o.lastPoke < POKE_INTERVAL) continue
       const d = dist(o.pos, puck.pos)
       if (d > POKE_REACH) continue

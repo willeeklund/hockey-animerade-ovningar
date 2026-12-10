@@ -140,7 +140,7 @@ function mapAllActions(s: Scenario, fn: (a: Action[]) => Action[]): Scenario {
 }
 
 const notInvolving = (id: string) => (as: Action[]) =>
-  as.filter((a) => a.playerId !== id && !(a.kind === 'pass' && a.toPlayerId === id) && !(a.kind === 'mark' && a.targetId === id))
+  as.filter((a) => a.playerId !== id && !(a.kind === 'pass' && a.toPlayerId === id) && !((a.kind === 'mark' || a.kind === 'poke') && a.targetId === id))
 
 const notBy = (id: string) => (as: Action[]) => as.filter((a) => a.playerId !== id && !(a.kind === 'pass' && a.toPlayerId === id))
 

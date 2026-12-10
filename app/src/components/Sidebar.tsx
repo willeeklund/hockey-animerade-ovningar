@@ -1,5 +1,6 @@
 import { PLACE_TOOLS, placementAllowed, useEditor, type Tool } from '../editor/store'
 import { PlaylistPanel } from './PlaylistPanel'
+import { Section } from './Section'
 import { TEMPLATE_GROUPS, TEMPLATE_NAMES } from '../editor/templates'
 import { goalsOf, TEAM_COLORS, teamColorOf } from '../model/rink'
 import type { Layout, Role, SpeedKey, Team, TeamColor } from '../model/types'
@@ -103,8 +104,7 @@ function SelectedPanel() {
     fn()
   }
   return (
-    <section className="panel">
-      <h3>Vald spelare</h3>
+    <Section id="selected-player" title="Vald spelare">
       <button
         className={`focus ${scenario.focusId === p.id ? 'on' : ''}`}
         onClick={() => setFocus(scenario.focusId === p.id ? null : p.id)}
@@ -155,7 +155,7 @@ function SelectedPanel() {
           </button>
         </div>
       </details>
-    </section>
+    </Section>
   )
 }
 
@@ -166,8 +166,7 @@ function GoalPanel() {
   const allowed = placementAllowed(st)
   const title = allowed ? undefined : ONLY_AT_START
   return (
-    <section className="panel">
-      <h3>Vald målbur</h3>
+    <Section id="selected-goal" title="Vald målbur">
       <button disabled={!allowed} title={title ?? 'Vrider målburen ett kvarts varv medurs'} onClick={() => st.rotateGoal(goal.id)}>
         ⟳ Vrid 90°
       </button>
@@ -175,11 +174,11 @@ function GoalPanel() {
         Ta bort målbur
       </button>
       <p className="hint small">Har ett lag ingen målbur att anfalla blir det passningsmatch: laget håller pucken och spelarna söker ledig yta.</p>
-    </section>
+    </Section>
   )
 }
 
-export function Sidebar() {
+export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
   const st = useEditor()
   const { tool, drawSpeed, scenario, message } = st
   const active = ALL_TOOLS.find((t) => t.id === tool)
@@ -204,8 +203,24 @@ export function Sidebar() {
   const layout = scenario.settings.layout ?? 'full'
   return (
     <aside className="sidebar">
-      <section className="panel">
-        <h3>Verktyg</h3>
+      <Section
+        id="tools"
+        title="Verktyg"
+        extra={
+          <button
+            className="side-toggle"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onCollapse()
+            }}
+            title="Dölj hela panelen"
+            aria-label="Dölj hela panelen"
+          >
+            «
+          </button>
+        }
+      >
         <p className="tool-group">Instruktioner</p>
         <div className="seg" title="Efter varandra: varje ny instruktion startar när den förra är klar, och förloppet spelas upp. Samtidigt: alla instruktioner startar från rundans början.">
           <button className={st.simultaneous ? '' : 'on'} disabled={!instructing} onClick={() => st.setSimultaneous(false)}>
@@ -243,7 +258,7 @@ export function Sidebar() {
             Gör om ↷
           </button>
         </div>
-      </section>
+      </Section>
 
       <SelectedPanel />
       <GoalPanel />
@@ -259,8 +274,7 @@ export function Sidebar() {
         />
       </details>
 
-      <section className="panel">
-        <h3>Mallar</h3>
+      <Section id="templates" title="Mallar">
         <div className="seg">
           {LAYOUTS.map((l) => (
             <button key={l.id} className={layout === l.id ? 'on' : ''} onClick={() => st.setLayout(l.id)}>
@@ -276,17 +290,15 @@ export function Sidebar() {
             </button>
           ))}
         </div>
-      </section>
+      </Section>
 
-      <details className="panel collapsible">
-        <summary>Lagfärger</summary>
+      <Section id="team-colors" title="Lagfärger" defaultOpen={false}>
         <TeamColors />
-      </details>
+      </Section>
 
       <PlaylistPanel />
 
-      <details className="panel collapsible">
-        <summary>Simulering</summary>
+      <Section id="simulation" title="Simulering" defaultOpen={false}>
         <label className="check">
           <input type="checkbox" checked={scenario.settings.autonomous} onChange={(e) => st.updateSettings({ autonomous: e.target.checked })} />
           Autonoma botar
@@ -314,7 +326,7 @@ export function Sidebar() {
           </select>
         </label>
         <button onClick={() => st.updateSettings({ seed: scenario.settings.seed + 1 })}>🎲 Ny variation (#{scenario.settings.seed})</button>
-      </details>
+      </Section>
     </aside>
   )
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CONFIG } from './config'
 import { Board } from './components/Board'
 import { Library } from './components/Library'
@@ -10,6 +10,7 @@ import { simulate } from './engine/simulate'
 import { TEAM_COLORS, teamColorOf } from './model/rink'
 import { placementAllowed, useEditor, type Tool } from './editor/store'
 import { useView3d } from './view3d/store'
+import { readSidebarCollapsed, writeSidebarCollapsed } from './editor/storage'
 
 const Rink3D = lazy(() => import('./view3d/Rink3D'))
 
@@ -28,6 +29,11 @@ export default function App() {
   const playing = useEditor((s) => s.playing)
   const sim = useMemo(() => simulate(scenario), [scenario])
   const on3d = useView3d((s) => s.on)
+  const [sideCollapsed, setSideCollapsed] = useState(readSidebarCollapsed)
+  const toggleSide = (collapsed: boolean) => {
+    setSideCollapsed(collapsed)
+    writeSidebarCollapsed(collapsed)
+  }
   const home = TEAM_COLORS[teamColorOf(scenario.settings, 'home')]
   const away = TEAM_COLORS[teamColorOf(scenario.settings, 'away')]
   const teamVars = { '--home': home.fill, '--home-ink': home.ink, '--away': away.fill, '--away-ink': away.ink } as CSSProperties
@@ -148,7 +154,7 @@ export default function App() {
   }
 
   return (
-    <div className="app" style={teamVars}>
+    <div className={`app${sideCollapsed ? ' side-collapsed' : ''}`} style={teamVars}>
       <header className="top">
         <h1>
           <span className="logo">🏒</span> Animerade hockeyövningar
@@ -165,7 +171,15 @@ export default function App() {
         </a>
       </header>
       <MobileBar />
-      <Sidebar />
+      {sideCollapsed ? (
+        <aside className="sidebar collapsed">
+          <button className="side-toggle" onClick={() => toggleSide(false)} title="Visa verktyg" aria-label="Visa verktyg">
+            »
+          </button>
+        </aside>
+      ) : (
+        <Sidebar onCollapse={() => toggleSide(true)} />
+      )}
       <main className="stage">
         {on3d ? (
           <Suspense fallback={<div className="board-wrap r3d-loading">Laddar 3D…</div>}>

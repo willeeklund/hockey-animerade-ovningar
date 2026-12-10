@@ -16,6 +16,8 @@ export interface PlayerRt {
   team: Team
   role: Role
   neutral?: boolean
+  support?: boolean
+  anchor?: Vec
   pos: Vec
   vel: Vec
   heading: number

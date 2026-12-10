@@ -4,6 +4,7 @@ import { MY_PASS, SHARED_PASS } from '../editor/storage'
 import { useEditor } from '../editor/store'
 import type { TrainingPass } from '../model/types'
 import { PassSourceSelect } from './PassPicker'
+import { Section } from './Section'
 import { ShareButton } from './ShareButton'
 
 function download(pass: TrainingPass) {
@@ -44,8 +45,7 @@ export function PlaylistPanel() {
   if (builtin) {
     const { pass } = builtin
     return (
-      <section className="panel">
-        <h3>Träningspass</h3>
+      <Section id="pass" title="Träningspass">
         {sourcePicker}
         {pass.notes && <p className="hint small">{pass.notes}</p>}
         <ol className="playlist">
@@ -72,13 +72,12 @@ export function PlaylistPanel() {
         <p className="hint small">
           {builtin.id === SHARED_PASS ? 'Passet kommer från en delad länk.' : 'Inbyggda pass ändras inte.'} Öppna en övning och spara den för att bygga vidare på en egen kopia.
         </p>
-      </section>
+      </Section>
     )
   }
 
   return (
-    <section className="panel">
-      <h3>Träningspass</h3>
+    <Section id="pass" title="Träningspass">
       {sourcePicker}
       <input className="playlist-name" value={playlist.name} placeholder="Namn, t.ex. Tisdag U13" onChange={(e) => renamePlaylist(e.target.value)} />
       {items.length === 0 ? (
@@ -135,6 +134,6 @@ export function PlaylistPanel() {
       {items.some((x) => x.s) && <ShareButton inPanel label="🔗 Dela passet" scope="pass" />}
       {error && <p className="hint small msg">{error}</p>}
       <p className="hint small">Passet visar senast sparade versionen av varje scenario. Spara efter ändringar.</p>
-    </section>
+    </Section>
   )
 }

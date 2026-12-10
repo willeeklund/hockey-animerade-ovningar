@@ -16,6 +16,7 @@ export interface Player {
   heading: number
   idle?: boolean
   neutral?: boolean
+  support?: boolean
 }
 
 export interface Puck {
@@ -42,13 +43,14 @@ export interface Divider {
 }
 
 export type Action =
-  | { id: string; kind: 'skate'; playerId: string; path: Vec[]; speed: SpeedKey }
+  | { id: string; kind: 'skate'; playerId: string; path: Vec[]; speed: SpeedKey; backward?: boolean }
   | { id: string; kind: 'pass'; playerId: string; toPlayerId: string }
   | { id: string; kind: 'shoot'; playerId: string; goal: Side; goalId?: string; aim?: number }
   | { id: string; kind: 'wait'; playerId: string; seconds: number; untilPuck?: boolean }
   | { id: string; kind: 'play'; playerId: string; seconds: number; keepPuck?: boolean }
   | { id: string; kind: 'drop'; playerId: string }
   | { id: string; kind: 'mark'; playerId: string; targetId: string }
+  | { id: string; kind: 'poke'; playerId: string; targetId: string; awayFrom?: Vec; speed?: SpeedKey }
 
 export interface Round {
   id: string
@@ -64,6 +66,7 @@ export interface ScenarioSettings {
   homeAttacks: Side
   layout?: Layout
   offside?: boolean
+  area?: { x0: number; y0: number; x1: number; y1: number }
   colors?: Partial<Record<Team, TeamColor>>
 }
 
