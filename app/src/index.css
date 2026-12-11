@@ -540,3 +540,5 @@ textarea.notes { width: 100%; resize: vertical; font: inherit; font-size: 13px; 
 @keyframes r3d-fade { 0% { opacity: 0; transform: translate(-50%, -8px); } 10% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 700px), (max-height: 500px) { .r3d-callout { top: 52px; font-size: 13px; } }
 .r3d-banner.poke { color: #93c5fd; }
+.corner-btn.on { background: #0f172a; color: #fff; }
+.board .mirrored text { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }

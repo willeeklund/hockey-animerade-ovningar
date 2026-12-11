@@ -33,6 +33,7 @@ export type TemplateKey =
   | 'zone3v3'
   | 'emptyCorner'
   | 'corner1v1'
+  | 'emptyNeutral'
   | 'emptyFloorball'
   | 'fbSneak'
   | 'fbGiveGo'
@@ -61,6 +62,7 @@ export const TEMPLATE_NAMES: Record<TemplateKey, string> = {
   zone3v3: '3 mot 3',
   emptyCorner: 'Tomt hörn',
   corner1v1: '1 mot 1 mot mål',
+  emptyNeutral: 'Tom mittzon',
   emptyFloorball: 'Tom innebandyplan',
   fbSneak: 'Smyg in framför mål',
   fbGiveGo: 'Väggspel 2 mot 1',
@@ -75,6 +77,7 @@ export const TEMPLATE_GROUPS: Record<Layout, TemplateKey[]> = {
   full: ['empty', '2v1', '3v2', '1v1gap', 'breakaway', 'goalieSwap', 'breakout', '5v5', 'pp54', 'mark3v3', 'slalom'],
   zone: ['emptyZone', 'zone1v1', 'zone2v2', 'zone3v2', 'zone3v3'],
   corner: ['emptyCorner', 'corner1v1'],
+  neutral: ['emptyNeutral'],
   floorball: ['emptyFloorball', 'fbSneak', 'fbGiveGo', 'fb3v2', 'fb5v5', 'fbDiamond', 'fbBox', 'fbCoach'],
 }
 
@@ -184,6 +187,8 @@ export function template(key: TemplateKey): Scenario {
       awayG,
     ]
     s.pucks = [{ id: 'k1', pos: { x: 9.7, y: 0 } }]
+  } else if (key === 'emptyNeutral') {
+    s.settings.layout = 'neutral'
   } else if (key === 'emptyCorner') {
     s.settings.layout = 'corner'
   } else if (key === 'corner1v1') {

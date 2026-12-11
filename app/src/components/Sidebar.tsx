@@ -52,6 +52,7 @@ const LAYOUTS: { id: Layout; label: string; hint: string }[] = [
   { id: 'corner', label: 'Hörn', hint: 'Ett hörn, halva zonen: 15 × 20,5 m. För stationer där man kör en övning i varje hörn.' },
   { id: 'full', label: 'Hel rink', hint: 'Hela rinken i IIHF-mått.' },
   { id: 'floorball', label: 'Innebandy', hint: 'En innebandyplan, 40 × 20 m.' },
+  { id: 'neutral', label: 'Mittzon', hint: 'Mittzonen mellan blålinjerna: 17,5 × 30 m, med sarg på långsidorna.' },
 ]
 
 const TEAMS: { id: Team; label: string }[] = [

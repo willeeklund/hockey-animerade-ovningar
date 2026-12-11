@@ -60,6 +60,23 @@ function ViewToggle() {
   )
 }
 
+function MirrorToggle() {
+  const layout = useEditor((s) => s.scenario.settings.layout)
+  const on3d = useView3d((s) => s.on)
+  const mirror = useView3d((s) => s.mirror)
+  const setMirror = useView3d((s) => s.setMirror)
+  if (layout !== 'corner' || on3d) return null
+  return (
+    <button className={`corner-btn ${mirror ? 'on' : ''}`} onClick={() => setMirror(!mirror)} title={mirror ? 'Visa hörnet som det är ritat' : 'Spegelvänd övningen, för hörnet på andra sidan'} aria-pressed={mirror}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v18" strokeDasharray="2 2.5" />
+        <path d="M9 7 3 17h6z" fill="currentColor" />
+        <path d="M15 7l6 10h-6z" />
+      </svg>
+    </button>
+  )
+}
+
 export function StageCorner() {
   const { presenting, deck, scenario, exitPresentation, present } = useEditor()
   const [showNotes, setShowNotes] = useState(false)
@@ -67,6 +84,7 @@ export function StageCorner() {
   if (!presenting) {
     return (
       <div className="stage-corner">
+        <MirrorToggle />
         <ViewToggle />
         <button className="corner-btn" onClick={presentCurrentPass} title="Helskärm: visa bara planen">
           <FullscreenIcon exit={false} />
@@ -106,6 +124,7 @@ export function StageCorner() {
             </button>
           </div>
         )}
+        <MirrorToggle />
         <ViewToggle />
         <ShareButton corner />
         <button className="corner-btn" onClick={exitPresentation} title="Lämna helskärm (Esc)">

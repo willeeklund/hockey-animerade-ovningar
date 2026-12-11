@@ -16,12 +16,14 @@ function readMuted() {
 
 interface View3dState {
   on: boolean
+  mirror: boolean
   cam: Cam
   adjust: GoalieAdjust | null
   freeze: boolean
   muted: boolean
   score: { saves: number; goals: number }
   setOn: (on: boolean) => void
+  setMirror: (on: boolean) => void
   setCam: (cam: Cam) => void
   setAdjust: (a: GoalieAdjust | null) => void
   setFreeze: (on: boolean) => void
@@ -35,12 +37,14 @@ setMuted(initialMuted)
 
 export const useView3d = create<View3dState>((set) => ({
   on: false,
+  mirror: false,
   cam: 'overview',
   adjust: null,
   freeze: true,
   muted: initialMuted,
   score: { saves: 0, goals: 0 },
   setOn: (on) => set({ on }),
+  setMirror: (mirror) => set({ mirror }),
   setCam: (cam) => set({ cam }),
   setAdjust: (adjust) => set({ adjust }),
   setFreeze: (freeze) => set({ freeze }),

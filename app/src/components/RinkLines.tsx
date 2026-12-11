@@ -116,8 +116,6 @@ function CornerRink({ field }: { field: Field }) {
   const goalLineY = hy - R.endToGoalLine
   const dotY = hy - R.endToDot
   const span = zoneLineSpan(field, goalLineY)
-  const c = R.creaseR
-  const gx = -field.goalLineX
   return (
     <g>
       <clipPath id="corner-clip">
@@ -126,10 +124,30 @@ function CornerRink({ field }: { field: Field }) {
       <path d={zoneOutline(field)} fill="var(--ice)" />
       <g clipPath="url(#corner-clip)">
         <line x1={-field.halfLength} x2={span} y1={goalLineY} y2={goalLineY} stroke={RED} strokeWidth={0.05} opacity={0.5} />
-        <path d={`M ${gx - c} ${goalLineY} A ${c} ${c} 0 0 1 ${gx + c} ${goalLineY} Z`} fill="#bfe3f7" stroke={RED} strokeWidth={0.05} opacity={0.35} />
         <FaceoffCircle x={R.endDotY - field.halfLength} y={dotY} />
       </g>
       <path d={zoneOutline(field)} fill="none" stroke="#1f2937" strokeWidth={0.3} />
+    </g>
+  )
+}
+
+function NeutralRink({ field }: { field: Field }) {
+  const hx = field.halfLength
+  const hy = field.halfWidth
+  const dotX = hx - 1.7
+  return (
+    <g>
+      <rect x={-hx} y={-hy} width={hx * 2} height={hy * 2} fill="var(--ice)" />
+      {[-1, 1].map((s) => (
+        <rect key={`bl${s}`} x={s > 0 ? hx - 0.3 : -hx} y={-hy} width={0.3} height={hy * 2} fill={BLUE} />
+      ))}
+      <rect x={-0.15} y={-hy} width={0.3} height={hy * 2} fill={RED} />
+      <circle cx={0} cy={0} r={R.faceoffR} fill="none" stroke={BLUE} strokeWidth={0.05} />
+      <circle cx={0} cy={0} r={0.15} fill={BLUE} />
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sy) => <circle key={`nd${sx}${sy}`} cx={sx * dotX} cy={sy * R.neutralDotY} r={0.3} fill={RED} />))}
+      {[-1, 1].map((s) => (
+        <line key={`b${s}`} x1={-hx} x2={hx} y1={s * hy} y2={s * hy} stroke="#1f2937" strokeWidth={0.3} />
+      ))}
     </g>
   )
 }
@@ -150,6 +168,7 @@ function FloorballRink({ field }: { field: Field }) {
 function RinkLinesImpl({ field }: { field: Field }) {
   if (field.layout === 'zone') return <ZoneRink field={field} />
   if (field.layout === 'corner') return <CornerRink field={field} />
+  if (field.layout === 'neutral') return <NeutralRink field={field} />
   if (field.layout === 'floorball') return <FloorballRink field={field} />
   return <FullRink />
 }

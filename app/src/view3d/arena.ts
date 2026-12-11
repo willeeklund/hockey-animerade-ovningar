@@ -118,7 +118,7 @@ function wallMatrices(pts: THREE.Vector2[], y0: number, y1: number, thickness: n
 export function buildArena(field: Field, teamColors: string[], maxAniso: number) {
   const g = new THREE.Group()
   const floorball = field.layout === 'floorball'
-  const zone = field.layout === 'zone' || field.layout === 'corner'
+  const open = new Set(field.open ?? [])
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#141a26', roughness: 1 }))
   floor.rotation.x = -Math.PI / 2
@@ -137,14 +137,16 @@ export function buildArena(field: Field, teamColors: string[], maxAniso: number)
   const T = 0.18
   const pts = outline(field, T / 2)
   const isTop = (a: THREE.Vector2, b: THREE.Vector2) =>
-    (zone && a.y < -field.halfWidth && b.y < -field.halfWidth) || (!!field.squareLeft && a.x < -field.halfLength && b.x < -field.halfLength)
+    (open.has('top') && a.y < -field.halfWidth && b.y < -field.halfWidth) ||
+    (open.has('left') && a.x < -field.halfLength && b.x < -field.halfLength) ||
+    (open.has('right') && a.x > field.halfLength && b.x > field.halfLength)
   const boardH = floorball ? 0.5 : 1.07
   const unit = new THREE.BoxGeometry(1, 1, 1)
   const main = (a: THREE.Vector2, b: THREE.Vector2) => !isTop(a, b)
   g.add(instanced(unit, new THREE.MeshStandardMaterial({ color: floorball ? '#f8fafc' : '#fbfbf7', roughness: 0.5 }), wallMatrices(pts, 0.2, boardH, T, main), true))
   g.add(instanced(unit, new THREE.MeshStandardMaterial({ color: floorball ? '#1d4ed8' : '#facc15', roughness: 0.6 }), wallMatrices(pts, 0, 0.2, T + 0.01, main), true))
   g.add(instanced(unit, new THREE.MeshStandardMaterial({ color: floorball ? '#1d4ed8' : '#1e3a8a', roughness: 0.5 }), wallMatrices(pts, boardH, boardH + 0.06, T + 0.06, main)))
-  if (zone) g.add(instanced(unit, new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.6 }), wallMatrices(pts, 0, 0.35, 0.25, isTop), true))
+  if (open.size) g.add(instanced(unit, new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.6 }), wallMatrices(pts, 0, 0.35, 0.25, isTop), true))
   if (!floorball) {
     const glass = new THREE.MeshPhysicalMaterial({ color: '#dbeafe', transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0, depthWrite: false, side: THREE.DoubleSide })
     g.add(instanced(unit, glass, wallMatrices(pts, boardH + 0.06, boardH + 1.8, 0.03, main)))
@@ -155,10 +157,10 @@ export function buildArena(field: Field, teamColors: string[], maxAniso: number)
   const rise = 9
   const depth = 14
   const sides = [
-    { len: field.halfLength * 2 + 8, x: 0, y: -(field.halfWidth + back), rot: 0, skip: zone },
+    { len: field.halfLength * 2 + 8, x: 0, y: -(field.halfWidth + back), rot: 0, skip: open.has('top') },
     { len: field.halfLength * 2 + 8, x: 0, y: field.halfWidth + back, rot: Math.PI, skip: false },
-    { len: field.halfWidth * 2 + 8, x: field.halfLength + back, y: 0, rot: -Math.PI / 2, skip: false },
-    { len: field.halfWidth * 2 + 8, x: -(field.halfLength + back), y: 0, rot: Math.PI / 2, skip: !!field.squareLeft },
+    { len: field.halfWidth * 2 + 8, x: field.halfLength + back, y: 0, rot: -Math.PI / 2, skip: open.has('right') },
+    { len: field.halfWidth * 2 + 8, x: -(field.halfLength + back), y: 0, rot: Math.PI / 2, skip: open.has('left') },
   ]
   for (const s of sides) {
     if (s.skip) continue

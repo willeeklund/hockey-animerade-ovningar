@@ -414,7 +414,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       E.scene.fog = new THREE.Fog('#0b1220', 60, 140)
       E.renderer.toneMappingExposure = 1.05
     }
-    E.orbit.dist = f.layout === 'full' ? 30 : f.layout === 'floorball' ? 19 : f.layout === 'corner' ? 17 : 22
+    E.orbit.dist = f.layout === 'full' ? 30 : f.layout === 'floorball' ? 19 : f.layout === 'corner' ? 17 : f.layout === 'neutral' ? 20 : 22
     E.orbit.el = f.layout === 'floorball' ? 0.42 : 0.62
     useView3d.getState().setAdjust(null)
   }, [scenario])

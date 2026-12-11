@@ -17,6 +17,7 @@ export const RINK = {
   zoneDepth: 20.5,
   endToGoalLine: 4,
   endToDot: 10,
+  neutralDepth: 17.5,
 }
 
 export const FLOORBALL = { centerR: 3, cornerR: 1, goalLineX: 16.5 }
@@ -33,13 +34,15 @@ export interface Field {
   blueLineX: number | null
   goalY: number
   squareLeft?: boolean
+  open?: ('top' | 'left' | 'right')[]
 }
 
 export const FIELDS: Record<Layout, Field> = {
   full: { layout: 'full', halfLength: 30, halfWidth: 15, cornerTop: RINK.cornerR, cornerBottom: RINK.cornerR, goalLineX: RINK.goalLineX, blueLineX: RINK.blueLineX, goalY: 0 },
   floorball: { layout: 'floorball', halfLength: 20, halfWidth: 10, cornerTop: FLOORBALL.cornerR, cornerBottom: FLOORBALL.cornerR, goalLineX: FLOORBALL.goalLineX, blueLineX: null, goalY: 0 },
-  zone: { layout: 'zone', halfLength: 15, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 12, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToDot },
-  corner: { layout: 'corner', halfLength: 7.5, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 4, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToGoalLine, squareLeft: true },
+  zone: { layout: 'zone', halfLength: 15, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 12, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToDot, open: ['top'] },
+  corner: { layout: 'corner', halfLength: 7.5, halfWidth: RINK.zoneDepth / 2, cornerTop: 0, cornerBottom: RINK.cornerR, goalLineX: 4, blueLineX: null, goalY: RINK.zoneDepth / 2 - RINK.endToGoalLine, squareLeft: true, open: ['top', 'left'] },
+  neutral: { layout: 'neutral', halfLength: RINK.neutralDepth / 2, halfWidth: 15, cornerTop: 0, cornerBottom: 0, goalLineX: 6, blueLineX: RINK.neutralDepth / 2, goalY: 0, open: ['left', 'right'] },
 }
 
 export const TEAM_COLORS: Record<TeamColor, { label: string; fill: string; ink: string }> = {
@@ -65,6 +68,7 @@ export const DEFAULT_GOAL_IDS: Record<Side, string> = { left: 'goal-left', right
 export const cornerCornerR = (f: Field, p: Vec) => (p.y < 0 ? f.cornerTop : f.squareLeft && p.x < 0 ? 0 : f.cornerBottom)
 
 export function defaultGoals(f: Field): Goal[] {
+  if (f.layout === 'neutral') return []
   if (f.layout === 'corner') return [{ id: DEFAULT_GOAL_IDS.left, pos: { x: -f.goalLineX, y: f.goalY }, angle: -Math.PI / 2 }]
   return [
     { id: DEFAULT_GOAL_IDS.left, pos: goalCenter(f, 'left'), angle: 0 },
