@@ -1,0 +1,73 @@
+{
+  "name": "2026-12-11",
+  "notes": "Ispass med Team 15 U12. Fem stationer: 1. Passningar runt hinder (nedre mittzonen), 2. Skridskoövning med puck (slalom runt koner, vänstra zonen), 3. Skydda puck 1 mot 1 (övre mittzonen), 4. 2 mot 2 med avlastare (övre högra hörnet) och 5. Start tävling (nedre högra hörnet).",
+  "stations": [
+    {
+      "station": "1",
+      "exercise": "passningar-runt-hinder",
+      "area": "neutral",
+      "label": {
+        "x": -2.8,
+        "y": 10.1
+      }
+    },
+    {
+      "station": "2",
+      "exercise": "skridsko-slalom-koner",
+      "area": "leftZone",
+      "label": {
+        "x": -23.6,
+        "y": -8.7
+      }
+    },
+    {
+      "station": "3",
+      "exercise": "skydda-puck-1v1",
+      "area": "neutral",
+      "label": {
+        "x": -3.1,
+        "y": -12.7
+      }
+    },
+    {
+      "station": "4",
+      "exercise": "2-mot-2-avlastare-horn",
+      "area": "topRight",
+      "label": {
+        "x": 14.6,
+        "y": -12.7
+      }
+    },
+    {
+      "station": "5",
+      "exercise": "start-tavling-bakat",
+      "area": "bottomRight",
+      "label": {
+        "x": 15.3,
+        "y": 0.1
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "ref": "passningar-runt-hinder",
+      "name": "Passningar runt hinder"
+    },
+    {
+      "ref": "skridsko-slalom-koner",
+      "name": "Skridskoövning med puck"
+    },
+    {
+      "ref": "skydda-puck-1v1",
+      "name": "Skydda puck 1 mot 1"
+    },
+    {
+      "ref": "2-mot-2-avlastare-horn",
+      "name": "2 mot 2 med avlastare"
+    },
+    {
+      "ref": "start-tavling-bakat",
+      "name": "Start tävling"
+    }
+  ]
+}

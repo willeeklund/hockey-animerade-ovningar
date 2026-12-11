@@ -12,6 +12,8 @@ Ritningarna görs oftast i Ice Hockey Systems (IHS) ritverktyg och följer de va
 | Dubbel linje | Skott | `shoot` med `goalId` och eventuellt `aim` |
 | Två korta tvärstreck ⊥ | Stopp | Kort `wait` (0,1–0,3 s), men bara precis där tecknet står |
 | Liten vinkel ⌐ eller ^ i slutet av en linje | Pilspets eller vändning (pivot) | Byte mellan framlänges och baklänges |
+| Tjockt svart streck mellan två spelare som passar | Hinder (klubba eller sargbit på isen). Fråga hur det används: passningar vid sidan om i ett U (2026-12-11) eller lyftpassningar över | Sargbit (`divider`), och `pas(..., lift=True)` för lyft |
+| Rött mål (två bågar och ett rakt streck) | Mål. Den raka sidan är öppningen, den rundade sidan är nätet | `goal` med `angle` åt den raka sidans håll. Två små mål står ofta mot varandra |
 | Små svarta prickar | Puckar | Puckar, reservpuckar i högar |
 | Ring med X | Spelare i en tävling eller ett spel | Spelare |
 

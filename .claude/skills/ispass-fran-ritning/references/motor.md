@@ -12,6 +12,7 @@ Det här har gått fel tidigare. Koden finns i `app/src/engine/`.
   - ger upp efter cirka 4 s
   - fungerar bara mot spelare på isen, inte mot dem som sitter på bänken
   - `awayFrom` styr åt vilket håll pucken petas
+- **Lyftpassning:** en passning med `lift: true` (`pas(..., lift=True)`) går över sargbitar i stället för att studsa. Utan `lift` studsar pucken mot en sargbit.
 - **`play`** låter spelaren spela fritt i N sekunder. `keepPuck` gör att spelaren behåller pucken i stället för att passa.
 - **`mark`** tar aldrig slut. Lägg det sist.
 - **Skott:** `aim` är sidled i meter från målets mitt. Målet är ±0,9 m. Använd det när en scriptad avslutning ska bli mål eller räddning. Kontrollera utfallet i tidslinjen.

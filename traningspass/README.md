@@ -10,6 +10,7 @@ Ett pass från en ritning har också `stations`. Då visar appen först en över
 |---|---|
 | zonspel-1-mot-1.json | 1 mot 1 med angling: zonspel 1 mot 1, först rakt på mål och sedan med angling |
 | stoppa-frilagen.json | Stoppa frilägena: tre försvarsuppdrag (1 mot 1, 2 mot 1, 2 mot 2) där röda saknar instruktioner från start och ska få en taktik som stoppar blå |
+| 2026-12-11.json | 2026-12-11: översikt och fem stationer. passningar runt hinder i ett U (station 1, mittzon), skridskoövning med puck i slalom runt koner (station 2, zon), skydda puck 1 mot 1 med två små mål (station 3, mittzon), 2 mot 2 med avlastare (station 4, hörn) och start tävling fram, bakåt och vinn pucken (station 5, hörn) |
 | 2026-12-10.json | 2026-12-10: översikt och fem övningar. 4 passningar och avslut 1 mot 1, passningar och vända med väggspel runt hinder, 2 mot 2 passningsmatch och Fortnite med puckvinnande i tekningscirkeln (alla fyra i ett hörn), samt Pollys corner (zonspel) med vändningar runt däck och skott |
 | 2026-12-07.json | 2026-12-07: översikt och tre stationer. Give & Go uppspel grund med två speglade banor och rotation, baklängesåkning runt tre öar med sarg och koner (mittzon), och 2 mot 2 med avlastare bakom målen |
 | 2026-12-01.json | 2026-12-01: översikt och stationsträning. 1 mot 1 styr, kamp, gör mål (station 1 och 5, hörn), passningar, ta emot, kontroll och avslut (station 2, mittzon), 2 mot 2 med avlastare (station 3, hörn) och tävlingen sista man med puck (station 4, hörn) |

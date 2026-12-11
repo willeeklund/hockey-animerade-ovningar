@@ -45,6 +45,7 @@ export interface PuckRt {
   wasInZone: Partial<Record<Team, boolean>>
   spare: boolean
   freeSince: number | null
+  lift: boolean
 }
 
 export interface Intent {

@@ -130,6 +130,7 @@ export function createWorld(s: Scenario): World {
       wasInZone: {},
       spare: !!k.spare,
       freeSince: null,
+      lift: false,
     }
   })
   const walls = buildWalls(s.dividers ?? [])
@@ -138,7 +139,7 @@ export function createWorld(s: Scenario): World {
   return { t: 0, players, roster: players, pucks, pool: pucks, cones: (s.cones ?? []).map((c) => ({ ...c.pos })), walls, goalWalls: cages, bodyWalls: mergeWalls(walls, cages), goals, rng: mulberry32(s.settings.seed), events: [], scenario: s, field: fieldOf(s.settings), tidy: s.pucks.some((k) => k.spare), actionEnds: {} }
 }
 
-function doPass(w: World, p: PlayerRt, puck: PuckRt, to: PlayerRt, scripted = false) {
+function doPass(w: World, p: PlayerRt, puck: PuckRt, to: PlayerRt, scripted = false, lift = false) {
   const from = stickPos(p)
   let aim = to.pos
   for (let i = 0; i < 3; i++) {
@@ -153,6 +154,7 @@ function doPass(w: World, p: PlayerRt, puck: PuckRt, to: PlayerRt, scripted = fa
   for (const o of w.players) if (o.team !== p.team) puck.noPickup[o.id] = w.t + 0.15
   puck.intended = to.id
   puck.scripted = scripted
+  puck.lift = lift
   puck.lastTeam = p.team
   p.lastDecision = w.t
   w.events.push({ t: w.t, kind: 'pass', playerId: p.id })
@@ -317,7 +319,7 @@ function scriptIntent(w: World, p: PlayerRt): Intent | null {
       if (a.kind === 'pass') {
         const to = w.roster.find((q) => q.id === a.toPlayerId)
         if (to && benched(to)) return hold(p, to.pos)
-        if (to) doPass(w, p, puck, to, true)
+        if (to) doPass(w, p, puck, to, true, !!a.lift)
       } else {
         const goal = (a.goalId && w.goals.find((g) => g.id === a.goalId)) || nearestGoal(w.goals, p.pos, a.goal)
         if (goal) doShot(w, p, puck, { pos: goal.pos, n: goalNormal(goal), perp: { x: -goalNormal(goal).y, y: goalNormal(goal).x }, goal }, true, a.aim)
@@ -362,6 +364,7 @@ function playerIntent(w: World, p: PlayerRt): Intent {
 function takePuck(w: World, puck: PuckRt, p: PlayerRt, kind: 'pickup' | 'steal' | 'save') {
   puck.carrierId = p.id
   puck.vel = { x: 0, y: 0 }
+  puck.lift = false
   puck.freeSince = null
   puck.intended = null
   puck.scripted = false
@@ -386,6 +389,7 @@ function stepPuck(w: World, puck: PuckRt) {
   if (puck.intended && (speed < 1.5 || missed || !receiver)) {
     puck.intended = null
     puck.scripted = false
+    puck.lift = false
   }
   if (speed > 0) {
     const ns = Math.max(0, speed - PUCK_FRICTION * DT)
@@ -414,7 +418,7 @@ function stepPuck(w: World, puck: PuckRt) {
     }
   }
 
-  const bounced = bounceOffWalls(prev, next, puck.vel, w.walls, PUCK_RESTITUTION)
+  const bounced = !puck.lift && bounceOffWalls(prev, next, puck.vel, w.walls, PUCK_RESTITUTION)
   if (bounced) {
     puck.vel = bounced
     next = prev

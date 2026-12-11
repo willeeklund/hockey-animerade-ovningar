@@ -467,6 +467,16 @@ describe('simulate', () => {
     expect(r.frames.at(-1)!.pucks.k.c).not.toBe('b')
   })
 
+  it('a lifted pass goes over a rink divider to the receiver', () => {
+    const s = base()
+    s.players[1].pos = { x: 10, y: 0 }
+    s.dividers = [{ id: 'd1', pos: { x: 5, y: 0 }, angle: Math.PI / 2 }]
+    s.actions.push({ id: 'p1', kind: 'pass', playerId: 'a', toPlayerId: 'b', lift: true })
+    s.settings.autonomous = false
+    const r = simulate(s)
+    expect(r.frames.at(-1)!.pucks.k.c).toBe('b')
+  })
+
   it('presents a training session playlist and restores the edited scenario afterwards', async () => {
     const { useEditor } = await import('../editor/store')
     const get = useEditor.getState

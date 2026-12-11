@@ -45,8 +45,11 @@ class Builder:
     def backward(self, p, pts, speed="normal"):
         return self._add({"id": self._id(p), "kind": "skate", "playerId": p, "path": [P(*q) for q in pts], "speed": speed, "backward": True})
 
-    def pas(self, p, to):
-        return self._add({"id": self._id(p), "kind": "pass", "playerId": p, "toPlayerId": to})
+    def pas(self, p, to, lift=False):
+        a = {"id": self._id(p), "kind": "pass", "playerId": p, "toPlayerId": to}
+        if lift:
+            a["lift"] = True
+        return self._add(a)
 
     def wait(self, p, s, until_puck=False):
         a = {"id": self._id(p), "kind": "wait", "playerId": p, "seconds": s}

@@ -1,0 +1,791 @@
+{
+  "id": "skridsko-slalom-koner",
+  "name": "Skridskoövning: slalom med puck",
+  "updatedAt": "2026-01-01T12:00:00.000Z",
+  "players": [
+    {
+      "id": "a1",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.92,
+        "y": 3.63
+      },
+      "heading": -1.571
+    },
+    {
+      "id": "a2",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.45,
+        "y": 5.24
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "a3",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 11.62,
+        "y": 6.79
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "a4",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 10.51,
+        "y": 7.95
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "a5",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 9.35,
+        "y": 8.72
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "b1",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.84,
+        "y": -3.68
+      },
+      "heading": -1.571
+    },
+    {
+      "id": "b2",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.84,
+        "y": -4.84
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "b3",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.84,
+        "y": -5.87
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "b4",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.84,
+        "y": -6.9
+      },
+      "heading": -1.571,
+      "idle": true
+    },
+    {
+      "id": "b5",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 12.76,
+        "y": -8.45
+      },
+      "heading": -1.571,
+      "idle": true
+    }
+  ],
+  "pucks": [
+    {
+      "id": "ka1",
+      "pos": {
+        "x": 12.42,
+        "y": 3.63
+      }
+    },
+    {
+      "id": "ka2",
+      "pos": {
+        "x": 11.95,
+        "y": 5.24
+      }
+    },
+    {
+      "id": "ka3",
+      "pos": {
+        "x": 11.12,
+        "y": 6.79
+      }
+    },
+    {
+      "id": "ka4",
+      "pos": {
+        "x": 10.01,
+        "y": 7.95
+      }
+    },
+    {
+      "id": "ka5",
+      "pos": {
+        "x": 8.85,
+        "y": 8.72
+      }
+    },
+    {
+      "id": "kb1",
+      "pos": {
+        "x": 12.34,
+        "y": -3.68
+      }
+    },
+    {
+      "id": "kb2",
+      "pos": {
+        "x": 12.34,
+        "y": -4.84
+      }
+    },
+    {
+      "id": "kb3",
+      "pos": {
+        "x": 12.34,
+        "y": -5.87
+      }
+    },
+    {
+      "id": "kb4",
+      "pos": {
+        "x": 12.34,
+        "y": -6.9
+      }
+    },
+    {
+      "id": "kb5",
+      "pos": {
+        "x": 12.26,
+        "y": -8.45
+      }
+    },
+    {
+      "id": "sp0",
+      "pos": {
+        "x": 12.18,
+        "y": -0.07
+      },
+      "spare": true
+    },
+    {
+      "id": "sp1",
+      "pos": {
+        "x": 12.53,
+        "y": -0.07
+      },
+      "spare": true
+    },
+    {
+      "id": "sp2",
+      "pos": {
+        "x": 12.88,
+        "y": -0.07
+      },
+      "spare": true
+    },
+    {
+      "id": "sp3",
+      "pos": {
+        "x": 12.18,
+        "y": 0.28
+      },
+      "spare": true
+    },
+    {
+      "id": "sp4",
+      "pos": {
+        "x": 12.53,
+        "y": 0.28
+      },
+      "spare": true
+    },
+    {
+      "id": "sp5",
+      "pos": {
+        "x": 12.88,
+        "y": 0.28
+      },
+      "spare": true
+    }
+  ],
+  "cones": [
+    {
+      "id": "l0",
+      "pos": {
+        "x": 10.0,
+        "y": 3.74
+      }
+    },
+    {
+      "id": "l1",
+      "pos": {
+        "x": 7.03,
+        "y": 4.07
+      }
+    },
+    {
+      "id": "l2",
+      "pos": {
+        "x": 2.25,
+        "y": 3.74
+      }
+    },
+    {
+      "id": "l3",
+      "pos": {
+        "x": -1.5,
+        "y": 3.63
+      }
+    },
+    {
+      "id": "l4",
+      "pos": {
+        "x": -6.66,
+        "y": 4.07
+      }
+    },
+    {
+      "id": "l5",
+      "pos": {
+        "x": -10.93,
+        "y": 3.63
+      }
+    },
+    {
+      "id": "r0",
+      "pos": {
+        "x": 10.0,
+        "y": -3.68
+      }
+    },
+    {
+      "id": "r1",
+      "pos": {
+        "x": 7.03,
+        "y": -3.81
+      }
+    },
+    {
+      "id": "r2",
+      "pos": {
+        "x": 2.12,
+        "y": -3.75
+      }
+    },
+    {
+      "id": "r3",
+      "pos": {
+        "x": -1.37,
+        "y": -3.75
+      }
+    },
+    {
+      "id": "r4",
+      "pos": {
+        "x": -6.66,
+        "y": -3.86
+      }
+    },
+    {
+      "id": "r5",
+      "pos": {
+        "x": -10.67,
+        "y": -3.93
+      }
+    }
+  ],
+  "goals": [],
+  "actions": [
+    {
+      "id": "sk-a1-1",
+      "kind": "wait",
+      "playerId": "a1",
+      "seconds": 0.3
+    },
+    {
+      "id": "sk-a1-2",
+      "kind": "skate",
+      "playerId": "a1",
+      "path": [
+        {
+          "x": 10.0,
+          "y": 1.94
+        },
+        {
+          "x": 7.03,
+          "y": 5.87
+        },
+        {
+          "x": 2.25,
+          "y": 1.94
+        },
+        {
+          "x": -1.5,
+          "y": 5.43
+        },
+        {
+          "x": -6.66,
+          "y": 2.27
+        },
+        {
+          "x": -10.93,
+          "y": 5.43
+        },
+        {
+          "x": -12.93,
+          "y": 3.63
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-a1-3",
+      "kind": "skate",
+      "playerId": "a1",
+      "path": [
+        {
+          "x": -13.23,
+          "y": 6.83
+        },
+        {
+          "x": 2.25,
+          "y": 7.34
+        },
+        {
+          "x": 6.6,
+          "y": 8.07
+        },
+        {
+          "x": 8.1,
+          "y": 9.07
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "sk-a2-4",
+      "kind": "wait",
+      "playerId": "a2",
+      "seconds": 1.9
+    },
+    {
+      "id": "sk-a2-5",
+      "kind": "skate",
+      "playerId": "a2",
+      "path": [
+        {
+          "x": 12.92,
+          "y": 3.63
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-a2-6",
+      "kind": "skate",
+      "playerId": "a2",
+      "path": [
+        {
+          "x": 10.0,
+          "y": 1.94
+        },
+        {
+          "x": 7.03,
+          "y": 5.87
+        },
+        {
+          "x": 2.25,
+          "y": 1.94
+        },
+        {
+          "x": -1.5,
+          "y": 5.43
+        },
+        {
+          "x": -6.66,
+          "y": 2.27
+        },
+        {
+          "x": -10.93,
+          "y": 5.43
+        },
+        {
+          "x": -12.93,
+          "y": 3.63
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-a2-7",
+      "kind": "skate",
+      "playerId": "a2",
+      "path": [
+        {
+          "x": -13.23,
+          "y": 6.83
+        },
+        {
+          "x": 2.25,
+          "y": 7.34
+        },
+        {
+          "x": 5.35,
+          "y": 8.42
+        },
+        {
+          "x": 6.85,
+          "y": 9.42
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "sk-a3-8",
+      "kind": "wait",
+      "playerId": "a3",
+      "seconds": 4.9
+    },
+    {
+      "id": "sk-a3-9",
+      "kind": "skate",
+      "playerId": "a3",
+      "path": [
+        {
+          "x": 12.92,
+          "y": 3.63
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-a3-10",
+      "kind": "skate",
+      "playerId": "a3",
+      "path": [
+        {
+          "x": 10.0,
+          "y": 1.94
+        },
+        {
+          "x": 7.03,
+          "y": 5.87
+        },
+        {
+          "x": 2.25,
+          "y": 1.94
+        },
+        {
+          "x": -1.5,
+          "y": 5.43
+        },
+        {
+          "x": -6.66,
+          "y": 2.27
+        },
+        {
+          "x": -10.93,
+          "y": 5.43
+        },
+        {
+          "x": -12.93,
+          "y": 3.63
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-a3-11",
+      "kind": "skate",
+      "playerId": "a3",
+      "path": [
+        {
+          "x": -13.23,
+          "y": 6.83
+        },
+        {
+          "x": 2.25,
+          "y": 7.34
+        },
+        {
+          "x": 4.1,
+          "y": 8.77
+        },
+        {
+          "x": 5.6,
+          "y": 9.77
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "sk-b1-12",
+      "kind": "wait",
+      "playerId": "b1",
+      "seconds": 0.3
+    },
+    {
+      "id": "sk-b1-13",
+      "kind": "skate",
+      "playerId": "b1",
+      "path": [
+        {
+          "x": 10.0,
+          "y": -5.48
+        },
+        {
+          "x": 7.03,
+          "y": -2.01
+        },
+        {
+          "x": 2.12,
+          "y": -5.55
+        },
+        {
+          "x": -1.37,
+          "y": -1.95
+        },
+        {
+          "x": -6.66,
+          "y": -5.66
+        },
+        {
+          "x": -10.67,
+          "y": -2.13
+        },
+        {
+          "x": -12.67,
+          "y": -3.93
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-b1-14",
+      "kind": "skate",
+      "playerId": "b1",
+      "path": [
+        {
+          "x": -12.97,
+          "y": -7.23
+        },
+        {
+          "x": 2.12,
+          "y": -7.55
+        },
+        {
+          "x": 10.06,
+          "y": -8.05
+        },
+        {
+          "x": 11.56,
+          "y": -9.05
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "sk-b2-15",
+      "kind": "wait",
+      "playerId": "b2",
+      "seconds": 1.9
+    },
+    {
+      "id": "sk-b2-16",
+      "kind": "skate",
+      "playerId": "b2",
+      "path": [
+        {
+          "x": 12.84,
+          "y": -3.68
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-b2-17",
+      "kind": "skate",
+      "playerId": "b2",
+      "path": [
+        {
+          "x": 10.0,
+          "y": -5.48
+        },
+        {
+          "x": 7.03,
+          "y": -2.01
+        },
+        {
+          "x": 2.12,
+          "y": -5.55
+        },
+        {
+          "x": -1.37,
+          "y": -1.95
+        },
+        {
+          "x": -6.66,
+          "y": -5.66
+        },
+        {
+          "x": -10.67,
+          "y": -2.13
+        },
+        {
+          "x": -12.67,
+          "y": -3.93
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-b2-18",
+      "kind": "skate",
+      "playerId": "b2",
+      "path": [
+        {
+          "x": -12.97,
+          "y": -7.23
+        },
+        {
+          "x": 2.12,
+          "y": -7.55
+        },
+        {
+          "x": 8.86,
+          "y": -8.05
+        },
+        {
+          "x": 10.36,
+          "y": -9.05
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "sk-b3-19",
+      "kind": "wait",
+      "playerId": "b3",
+      "seconds": 4.9
+    },
+    {
+      "id": "sk-b3-20",
+      "kind": "skate",
+      "playerId": "b3",
+      "path": [
+        {
+          "x": 12.84,
+          "y": -3.68
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-b3-21",
+      "kind": "skate",
+      "playerId": "b3",
+      "path": [
+        {
+          "x": 10.0,
+          "y": -5.48
+        },
+        {
+          "x": 7.03,
+          "y": -2.01
+        },
+        {
+          "x": 2.12,
+          "y": -5.55
+        },
+        {
+          "x": -1.37,
+          "y": -1.95
+        },
+        {
+          "x": -6.66,
+          "y": -5.66
+        },
+        {
+          "x": -10.67,
+          "y": -2.13
+        },
+        {
+          "x": -12.67,
+          "y": -3.93
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "sk-b3-22",
+      "kind": "skate",
+      "playerId": "b3",
+      "path": [
+        {
+          "x": -12.97,
+          "y": -7.23
+        },
+        {
+          "x": 2.12,
+          "y": -7.55
+        },
+        {
+          "x": 7.66,
+          "y": -8.05
+        },
+        {
+          "x": 9.16,
+          "y": -9.05
+        }
+      ],
+      "speed": "fast"
+    }
+  ],
+  "settings": {
+    "durationSec": 18,
+    "seed": 1,
+    "autonomous": false,
+    "homeAttacks": "left",
+    "layout": "zone",
+    "offside": false,
+    "colors": {
+      "home": "blue",
+      "away": "red"
+    }
+  },
+  "notes": "Två köer i hörnet och vid sargen, var sin rad med sex koner längs isen. Alla har en puck. Reservpuckar mellan köerna.\n\n1. Första spelaren i varje kö startar med puck och åker slalom mellan konerna, upp mot andra sidan.\n2. Runda sista konen och åk tillbaka på utsidan till slutet av kön.\n3. Nästa spelare startar när den förra har passerat andra konen.\n\nVariera: crossovers runt varje kon, tight turns, baklänges mellan två koner.\n\nSyfte: skridskoteknik med puck: kantskär, crossovers och tyngdöverföring i svängarna.\n\nFokus: djupt i knäna, huvudet uppe, pucken nära kroppen och stora steg ut ur svängen."
+}
