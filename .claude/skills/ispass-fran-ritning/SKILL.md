@@ -34,7 +34,7 @@ Målet är ett pass som tränaren känner igen direkt. Varje övning ska åka, p
    - passets beskrivning: vad varje station tränar och var den står
 7. **Kontrollera i webbläsaren.**
    - Starta en egen server: `npx vite --port 5199 --strictPort` i `app`, i bakgrunden. Användarens server på 5174 rör du aldrig.
-   - Öppna `#!/pass/egna/<datum>/ovning/1`, som är översikten, och jämför den med hela ritningen.
+   - Öppna översikten på `#!/pass/egna/<datum>/oversikt` och jämför den med hela ritningen.
    - Titta sedan på varje övning med Visa linjer på och ta skärmbilder vid nyckelögonblicken.
    - Stoppa servern och stäng flikarna när du är klar.
 8. **Kör klart.**

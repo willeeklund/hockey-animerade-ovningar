@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { deckLabels } from '../editor/overview'
 import { presentCurrentPass } from '../editor/router'
 import { useEditor } from '../editor/store'
 import { ShareButton } from './ShareButton'
@@ -95,6 +96,7 @@ export function StageCorner() {
   }
 
   const index = deck.findIndex((s) => s.id === scenario.id)
+  const labels = deckLabels(deck)
   return (
     <>
       <HomeScreenHint />
@@ -116,7 +118,7 @@ export function StageCorner() {
               {index < 0 && <option value="">{scenario.name}</option>}
               {deck.map((s, i) => (
                 <option key={`${s.id}-${i}`} value={s.id}>
-                  {i + 1}. {s.name}
+                  {labels[i]}
                 </option>
               ))}
             </select>

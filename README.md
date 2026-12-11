@@ -34,6 +34,7 @@ https://willeeklund.github.io/hockey-animerade-ovningar/
 - **Länkar och Dela:** adressen visar vilket inbyggt pass, vilken övning eller mall och om helskärm är vald. Knappen **Dela** finns i verktygsfältet och uppe till höger i helskärm. Den ger en länk till det du tittar på, och du väljer om den ska öppnas direkt i helskärm. Är övningen ändrad eller din egen packas hela övningen, eller i helskärm hela passet, in i länken, så att mottagaren ser exakt samma sak.
   - `#!/pass/bu2/grupp2` väljer passet.
   - `#!/pass/bu2/grupp2/ovning/3` öppnar passets tredje övning.
+  - `#!/pass/egna/2026-12-01/oversikt` öppnar översikten för ett pass som har stationer. Översikten räknas inte som en övning, så `ovning/1` är alltid den första övningen.
   - `#!/pass/bu2/grupp2/helskarm` visar passet i helskärm från första övningen.
   - `#!/pass/bu2/grupp2/ovning/3/helskarm` visar passet i helskärm från tredje övningen.
   - `#!/mall/2v1` öppnar en mall, med `/helskarm` direkt i helskärm.

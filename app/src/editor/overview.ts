@@ -10,6 +10,14 @@ interface Placement {
 
 export const OVERVIEW_ID = 'oversikt'
 
+export const isOverview = (s: { id: string }) => s.id === OVERVIEW_ID
+export const exercisesOf = <T extends { id: string }>(deck: T[]) => deck.filter((s) => !isOverview(s))
+
+export function deckLabels(deck: { id: string; name: string }[]): string[] {
+  let n = 0
+  return deck.map((s) => (isOverview(s) ? '▦ Översikt' : `${++n}. ${s.name}`))
+}
+
 const ID: Mat = [1, 0, 0, 1]
 const MIRROR: Mat = [-1, 0, 0, 1]
 const TO_RIGHT_END: Mat = [0, 1, -1, 0]

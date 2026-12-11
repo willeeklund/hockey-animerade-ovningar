@@ -1,5 +1,6 @@
 import type { Scenario } from '../model/types'
 import { BUILTIN_PASSES, builtinPass } from './courses'
+import { exercisesOf, isOverview, OVERVIEW_ID } from './overview'
 import { decodePass, encodePass } from './share'
 import { MY_PASS, playlistItems, SHARED_PASS } from './storage'
 import { useEditor } from './store'
@@ -10,6 +11,7 @@ export interface Route {
   template?: TemplateKey
   data?: string
   exercise?: number
+  overview?: boolean
   present: boolean
 }
 
@@ -27,6 +29,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'data' && parts[1]) route.data = parts[1]
   const i = parts.indexOf('ovning')
   if (i >= 0 && Number(parts[i + 1]) >= 1) route.exercise = Math.floor(Number(parts[i + 1]))
+  else if (parts.includes(OVERVIEW_ID)) route.overview = true
   return route
 }
 
@@ -34,6 +37,7 @@ export function formatRoute(r: Route): string {
   const parts = r.passId ? ['pass', ...r.passId.split('/')] : r.template ? ['mall', r.template] : r.data ? ['data', r.data] : []
   if (!parts.length) return ''
   if (r.exercise && !r.template) parts.push('ovning', String(r.exercise))
+  else if (r.overview && !r.template) parts.push(OVERVIEW_ID)
   if (r.present) parts.push('helskarm')
   return PREFIX + parts.map(encodeURIComponent).join('/')
 }
@@ -42,11 +46,23 @@ export const urlFor = (r: Route) => `${location.origin}${location.pathname}${loc
 
 const sameIds = (a: Scenario[], ids: string[]) => a.length === ids.length && a.every((s, i) => s.id === ids[i])
 
+function position(deck: { id: string }[], id: string): Pick<Route, 'exercise' | 'overview'> {
+  if (!deck.some((s) => s.id === id)) return {}
+  if (id === OVERVIEW_ID) return { overview: true }
+  return { exercise: exercisesOf(deck).findIndex((s) => s.id === id) + 1 }
+}
+
+function scenarioAt(deck: Scenario[], r: Route): Scenario | undefined {
+  if (r.exercise) return exercisesOf(deck)[r.exercise - 1] ?? deck[0]
+  if (r.overview) return deck.find(isOverview) ?? deck[0]
+  return deck[0]
+}
+
 function deckRoute(deck: Scenario[], scenario: Scenario): Route | null {
-  const exercise = deck.findIndex((s) => s.id === scenario.id) + 1 || undefined
+  const at = position(deck, scenario.id)
   const pass = BUILTIN_PASSES.find((p) => sameIds(deck, p.pass.scenarios.map((s) => s.id)))
-  if (pass) return { passId: pass.id, exercise, present: true }
-  if (shared && sameIds(deck, shared.ids)) return { data: shared.data, exercise, present: true }
+  if (pass) return { passId: pass.id, ...at, present: true }
+  if (shared && sameIds(deck, shared.ids)) return { data: shared.data, ...at, present: true }
   return null
 }
 
@@ -59,17 +75,16 @@ function currentRoute(): Route {
   }
   if (st.templateKey) return { template: st.templateKey, present: false }
   if (shared && (st.passSource === SHARED_PASS || shared.ids.includes(st.scenario.id))) {
-    return { data: shared.data, exercise: shared.ids.indexOf(st.scenario.id) + 1 || undefined, present: false }
+    return { data: shared.data, ...position(shared.scenarios, st.scenario.id), present: false }
   }
   const pass = st.passSource === MY_PASS ? undefined : builtinPass(st.passSource)
   if (!pass) return NONE
-  const index = pass.pass.scenarios.findIndex((s) => s.id === st.scenario.id)
-  return { passId: pass.id, exercise: index >= 0 ? index + 1 : undefined, present: false }
+  return { passId: pass.id, ...position(pass.pass.scenarios, st.scenario.id), present: false }
 }
 
 function showDeck(scenarios: Scenario[], r: Route, loadFirst = false) {
   const st = useEditor.getState()
-  const target = scenarios[(r.exercise ?? 1) - 1] ?? scenarios[0]
+  const target = scenarioAt(scenarios, r)
   if (!target) return
   if (r.present) {
     if (st.presenting && sameIds(st.deck, scenarios.map((s) => s.id))) return st.present(target.id)
@@ -78,7 +93,7 @@ function showDeck(scenarios: Scenario[], r: Route, loadFirst = false) {
     return
   }
   if (st.presenting) st.exitPresentation()
-  if (r.exercise || loadFirst || scenarios.length === 1) useEditor.getState().load(target)
+  if (r.exercise || r.overview || loadFirst || scenarios.length === 1) useEditor.getState().load(target)
 }
 
 async function applyRoute(r: Route) {
@@ -136,21 +151,19 @@ export function presentCurrentPass() {
 export async function shareLink(present: boolean, scope: ShareScope): Promise<string> {
   const st = useEditor.getState()
   const scenarios = scope === 'pass' ? passScenarios() : [st.scenario]
-  const index = scenarios.findIndex((s) => s.id === st.scenario.id)
-  const exercise = index >= 0 ? index + 1 : undefined
+  const at = position(scenarios, st.scenario.id)
   if (scope === 'exercise' && st.templateKey) return urlFor({ template: st.templateKey, present })
   for (const p of BUILTIN_PASSES) {
     const originals = p.pass.scenarios
     const unchanged = scenarios.every((s) => originals.some((o) => o.id === s.id && o.updatedAt === s.updatedAt))
     if (unchanged && (scenarios.length === 1 || sameIds(scenarios, originals.map((o) => o.id)))) {
-      const at = originals.findIndex((o) => o.id === st.scenario.id) + 1
-      return urlFor({ passId: p.id, exercise: at || undefined, present })
+      return urlFor({ passId: p.id, ...position(originals, st.scenario.id), present })
     }
   }
-  if (shared && sameIds(scenarios, shared.ids)) return urlFor({ data: shared.data, exercise, present })
+  if (shared && sameIds(scenarios, shared.ids)) return urlFor({ data: shared.data, ...at, present })
   const name = scope === 'pass' ? (st.passSource === SHARED_PASS ? st.sharedPass?.name : st.playlist.name) || 'Delat pass' : st.scenario.name
   const data = await encodePass({ name, scenarios })
-  return urlFor({ data, exercise: exercise ?? 1, present })
+  return urlFor({ data, ...(at.exercise || at.overview ? at : { exercise: 1 }), present })
 }
 
 export function startRouter() {

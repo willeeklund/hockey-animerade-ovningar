@@ -1,3 +1,4 @@
+import { deckLabels } from '../editor/overview'
 import { passScenarios } from '../editor/router'
 import { useEditor } from '../editor/store'
 import { PassSourceSelect } from './PassPicker'
@@ -5,6 +6,7 @@ import { PassSourceSelect } from './PassPicker'
 export function MobileBar() {
   const st = useEditor()
   const deck = passScenarios()
+  const labels = deckLabels(deck)
   const current = deck.some((s) => s.id === st.scenario.id) ? st.scenario.id : ''
   return (
     <div className="mobile-bar">
@@ -21,7 +23,7 @@ export function MobileBar() {
         {!current && <option value="">{deck.length ? 'Välj övning…' : st.scenario.name}</option>}
         {deck.map((s, i) => (
           <option key={`${s.id}-${i}`} value={s.id}>
-            {i + 1}. {s.name}
+            {labels[i]}
           </option>
         ))}
       </select>
