@@ -36,6 +36,13 @@ export interface Goal {
   angle: number
 }
 
+export interface Label {
+  id: string
+  pos: Vec
+  text: string
+  size?: number
+}
+
 export interface Divider {
   id: string
   pos: Vec
@@ -67,6 +74,7 @@ export interface ScenarioSettings {
   layout?: Layout
   offside?: boolean
   area?: { x0: number; y0: number; x1: number; y1: number }
+  mirror?: boolean
   colors?: Partial<Record<Team, TeamColor>>
 }
 
@@ -79,6 +87,7 @@ export interface Scenario {
   cones?: Cone[]
   dividers?: Divider[]
   goals?: Goal[]
+  labels?: Label[]
   actions: Action[]
   rounds?: Round[]
   focusId?: string
@@ -90,6 +99,32 @@ export interface TrainingPass {
   name: string
   notes?: string
   scenarios: Scenario[]
+}
+
+export type StationArea = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftZone' | 'rightZone' | 'neutral' | 'full'
+
+export interface StationPlacement {
+  station: string
+  exercise: string
+  area: StationArea
+  mirror?: boolean
+  offset?: Vec
+  label?: Vec
+}
+
+export interface ExerciseRef {
+  ref: string
+  id?: string
+  mirror?: boolean
+  name?: string
+  notes?: string
+}
+
+export interface TrainingPassFile {
+  name: string
+  notes?: string
+  stations?: StationPlacement[]
+  scenarios: (Scenario | ExerciseRef)[]
 }
 
 export interface FramePlayer {

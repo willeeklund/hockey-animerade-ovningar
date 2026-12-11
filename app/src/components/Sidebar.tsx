@@ -245,6 +245,11 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
           ))}
         </div>
         <p className="hint small">{LAYOUTS.find((l) => l.id === layout)?.hint}</p>
+        {layout === 'corner' && (
+          <label className="check" title="Spara övningen som spegelvänd, för hörnet på andra sidan av samma ände">
+            <input type="checkbox" checked={!!st.scenario.settings.mirror} onChange={(e) => st.updateSettings({ mirror: e.target.checked || undefined })} /> Spegelvänd
+          </label>
+        )}
         <div className="templates">
           {TEMPLATE_GROUPS[layout].map((k) => (
             <button key={k} onClick={() => st.loadTemplate(k)}>

@@ -1,0 +1,236 @@
+{
+  "id": "2-mot-2-med-avlastare",
+  "name": "Spel: 2 mot 2 med avlastare",
+  "updatedAt": "2026-12-07T12:00:00.000Z",
+  "players": [
+    {
+      "id": "h1",
+      "team": "home",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": 4.9,
+        "y": 4.4
+      },
+      "heading": 3.14
+    },
+    {
+      "id": "h2",
+      "team": "home",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -5.5,
+        "y": -3.3
+      },
+      "heading": 0
+    },
+    {
+      "id": "hav",
+      "team": "home",
+      "role": "F",
+      "label": "A",
+      "pos": {
+        "x": 12.0,
+        "y": 0.55
+      },
+      "heading": 3.14,
+      "support": true
+    },
+    {
+      "id": "a1",
+      "team": "away",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": 5.7,
+        "y": -4.0
+      },
+      "heading": 3.14
+    },
+    {
+      "id": "a2",
+      "team": "away",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -4.0,
+        "y": 5.3
+      },
+      "heading": 0
+    },
+    {
+      "id": "aav",
+      "team": "away",
+      "role": "F",
+      "label": "A",
+      "pos": {
+        "x": -11.9,
+        "y": 2.3
+      },
+      "heading": 0,
+      "support": true
+    },
+    {
+      "id": "mvv",
+      "team": "home",
+      "role": "G",
+      "label": "MV",
+      "pos": {
+        "x": -7.2,
+        "y": 0.55
+      },
+      "heading": 0
+    },
+    {
+      "id": "mvh",
+      "team": "away",
+      "role": "G",
+      "label": "MV",
+      "pos": {
+        "x": 7.2,
+        "y": 0.55
+      },
+      "heading": 3.14
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": -5.0,
+        "y": -2.7
+      }
+    },
+    {
+      "id": "r0",
+      "pos": {
+        "x": -13.6,
+        "y": -5.8
+      },
+      "spare": true
+    },
+    {
+      "id": "r1",
+      "pos": {
+        "x": -13.25,
+        "y": -5.8
+      },
+      "spare": true
+    },
+    {
+      "id": "r2",
+      "pos": {
+        "x": -13.6,
+        "y": -5.45
+      },
+      "spare": true
+    },
+    {
+      "id": "r3",
+      "pos": {
+        "x": -13.25,
+        "y": -5.45
+      },
+      "spare": true
+    }
+  ],
+  "dividers": [
+    {
+      "id": "linje0",
+      "pos": {
+        "x": -13.0,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje1",
+      "pos": {
+        "x": -9.2,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje2",
+      "pos": {
+        "x": -5.4,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje3",
+      "pos": {
+        "x": -1.6,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje4",
+      "pos": {
+        "x": 2.2,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje5",
+      "pos": {
+        "x": 6.0,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje6",
+      "pos": {
+        "x": 9.8,
+        "y": -7.0
+      },
+      "angle": 0
+    },
+    {
+      "id": "linje7",
+      "pos": {
+        "x": 13.6,
+        "y": -7.0
+      },
+      "angle": 0
+    }
+  ],
+  "goals": [
+    {
+      "id": "mal-v",
+      "pos": {
+        "x": -7.8,
+        "y": 0.55
+      },
+      "angle": 0
+    },
+    {
+      "id": "mal-h",
+      "pos": {
+        "x": 7.8,
+        "y": 0.55
+      },
+      "angle": 3.1416
+    }
+  ],
+  "actions": [],
+  "settings": {
+    "durationSec": 20,
+    "seed": 3,
+    "autonomous": true,
+    "homeAttacks": "right",
+    "layout": "zone",
+    "offside": false,
+    "colors": {
+      "home": "blue",
+      "away": "black"
+    }
+  },
+  "notes": "Hela zonen: 2 mot 2 med en avlastare per lag. Målen står mot varandra vid tekningsprickarna och har var sin målvakt. Sargbitarna längs blålinjesidan stänger av ytan.\n\nBlå (vita på ritningen) anfaller målet till höger och har sin avlastare (A) bakom det målet. Svarta anfaller till vänster och har sin avlastare bakom det vänstra målet.\n\nRegler:\n- Avlastaren får passas och spelar tillbaka direkt, men får inte göra mål och får inte tacklas.\n- Spela 30–45 sekunders byten.\n- Den som gjort mål eller sista man på isen byter med avlastaren.\n- Tränaren lägger in en ny puck när pucken går ut eller blir mål.\n\nFokus för 10-åringar:\n- Använd avlastaren. Passa och gå direkt mot mål eller till en fri yta, så att det blir 3 mot 2.\n- Ha huvudet uppe och hitta den fria spelaren.\n- Försvara mellan motståndaren och eget mål, klubban på isen i passningsvägen.\n- Byt snabbt från försvar till anfall när pucken vinns."
+}

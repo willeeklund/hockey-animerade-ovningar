@@ -1,0 +1,907 @@
+{
+  "id": "1-mot-1-styr-kamp",
+  "name": "1 mot 1: styr, kamp, gör mål",
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "players": [
+    {
+      "id": "d1",
+      "team": "away",
+      "role": "D",
+      "label": "D1",
+      "pos": {
+        "x": -3.1,
+        "y": -3.8
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "d2",
+      "team": "away",
+      "role": "D",
+      "label": "D1",
+      "pos": {
+        "x": -4.8,
+        "y": -3.8
+      },
+      "heading": 1.57,
+      "idle": true
+    },
+    {
+      "id": "f1",
+      "team": "home",
+      "role": "F",
+      "label": "F1",
+      "pos": {
+        "x": -3.0,
+        "y": -7.95
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "f2",
+      "team": "home",
+      "role": "F",
+      "label": "F1",
+      "pos": {
+        "x": -4.8,
+        "y": -7.95
+      },
+      "heading": 1.57,
+      "idle": true
+    },
+    {
+      "id": "co",
+      "team": "home",
+      "role": "C",
+      "label": "Co",
+      "pos": {
+        "x": -5.5,
+        "y": -5.9
+      },
+      "heading": 0
+    },
+    {
+      "id": "mv",
+      "team": "away",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": -0.3,
+        "y": 5.65
+      },
+      "heading": -1.57
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": -2.45,
+        "y": -7.75
+      }
+    },
+    {
+      "id": "k2",
+      "pos": {
+        "x": -4.25,
+        "y": -7.75
+      }
+    },
+    {
+      "id": "r0",
+      "pos": {
+        "x": -3.9,
+        "y": -6.2
+      },
+      "spare": true
+    },
+    {
+      "id": "r1",
+      "pos": {
+        "x": -3.55,
+        "y": -6.2
+      },
+      "spare": true
+    },
+    {
+      "id": "r2",
+      "pos": {
+        "x": -3.2,
+        "y": -6.2
+      },
+      "spare": true
+    },
+    {
+      "id": "r3",
+      "pos": {
+        "x": -3.9,
+        "y": -5.85
+      },
+      "spare": true
+    },
+    {
+      "id": "r4",
+      "pos": {
+        "x": -3.55,
+        "y": -5.85
+      },
+      "spare": true
+    },
+    {
+      "id": "r5",
+      "pos": {
+        "x": -3.2,
+        "y": -5.85
+      },
+      "spare": true
+    }
+  ],
+  "cones": [
+    {
+      "id": "kon-inne",
+      "pos": {
+        "x": 0.8,
+        "y": -4.0
+      }
+    },
+    {
+      "id": "kon-ute",
+      "pos": {
+        "x": 0.8,
+        "y": -7.7
+      }
+    },
+    {
+      "id": "kon-sarg",
+      "pos": {
+        "x": 4.9,
+        "y": -7.5
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "mal",
+      "pos": {
+        "x": -0.3,
+        "y": 6.25
+      },
+      "angle": -1.5708
+    }
+  ],
+  "actions": [
+    {
+      "id": "f1-1",
+      "kind": "wait",
+      "playerId": "f1",
+      "seconds": 0.0
+    },
+    {
+      "id": "f1-2",
+      "kind": "skate",
+      "playerId": "f1",
+      "path": [
+        {
+          "x": -1.9,
+          "y": -9.1
+        },
+        {
+          "x": -0.4,
+          "y": -9.0
+        },
+        {
+          "x": 0.8,
+          "y": -9.1
+        },
+        {
+          "x": 1.8,
+          "y": -8.6
+        },
+        {
+          "x": 2.1,
+          "y": -7.7
+        },
+        {
+          "x": 1.7,
+          "y": -6.8
+        },
+        {
+          "x": 0.8,
+          "y": -6.4
+        },
+        {
+          "x": -0.1,
+          "y": -6.8
+        },
+        {
+          "x": -0.5,
+          "y": -7.7
+        },
+        {
+          "x": -0.1,
+          "y": -8.7
+        },
+        {
+          "x": 0.9,
+          "y": -9.3
+        },
+        {
+          "x": 2.6,
+          "y": -9.5
+        },
+        {
+          "x": 4.5,
+          "y": -9.3
+        },
+        {
+          "x": 6.1,
+          "y": -8.5
+        },
+        {
+          "x": 6.3,
+          "y": -6.0
+        },
+        {
+          "x": 6.0,
+          "y": -3.4
+        },
+        {
+          "x": 5.3,
+          "y": -0.9
+        },
+        {
+          "x": 4.4,
+          "y": 1.5
+        },
+        {
+          "x": 3.8,
+          "y": 2.3
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "f1-3",
+      "kind": "skate",
+      "playerId": "f1",
+      "path": [
+        {
+          "x": 4.1,
+          "y": 2.2
+        },
+        {
+          "x": 4.0,
+          "y": 2.6
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "d1-4",
+      "kind": "wait",
+      "playerId": "d1",
+      "seconds": 0.3
+    },
+    {
+      "id": "d1-5",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": -1.6,
+          "y": -4.6
+        },
+        {
+          "x": 0.0,
+          "y": -5.3
+        },
+        {
+          "x": 0.8,
+          "y": -5.35
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d1-6",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": 1.7,
+          "y": -5.0
+        },
+        {
+          "x": 2.1,
+          "y": -4.0
+        },
+        {
+          "x": 1.7,
+          "y": -3.0
+        },
+        {
+          "x": 0.8,
+          "y": -2.7
+        },
+        {
+          "x": -0.1,
+          "y": -3.0
+        },
+        {
+          "x": -0.5,
+          "y": -4.0
+        },
+        {
+          "x": -0.1,
+          "y": -4.9
+        },
+        {
+          "x": 0.8,
+          "y": -5.3
+        }
+      ],
+      "speed": "slow",
+      "backward": true
+    },
+    {
+      "id": "d1-7",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": 2.4,
+          "y": -5.7
+        },
+        {
+          "x": 3.9,
+          "y": -6.0
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d1-8",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": 4.4,
+          "y": -4.5
+        },
+        {
+          "x": 4.4,
+          "y": -2.0
+        },
+        {
+          "x": 3.9,
+          "y": 0.3
+        },
+        {
+          "x": 3.2,
+          "y": 2.0
+        }
+      ],
+      "speed": "normal",
+      "backward": true
+    },
+    {
+      "id": "f1-9",
+      "kind": "skate",
+      "playerId": "f1",
+      "path": [
+        {
+          "x": 3.4,
+          "y": 3.3
+        },
+        {
+          "x": 2.7,
+          "y": 3.9
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "f1-10",
+      "kind": "shoot",
+      "playerId": "f1",
+      "goal": "left",
+      "goalId": "mal",
+      "aim": 0.3
+    },
+    {
+      "id": "f1-11",
+      "kind": "skate",
+      "playerId": "f1",
+      "path": [
+        {
+          "x": 3.4,
+          "y": 2.4
+        },
+        {
+          "x": 1.6,
+          "y": 1.2
+        },
+        {
+          "x": -2.2,
+          "y": 0.8
+        },
+        {
+          "x": -5.6,
+          "y": -0.6
+        },
+        {
+          "x": -6.8,
+          "y": -3.0
+        },
+        {
+          "x": -6.9,
+          "y": -6.0
+        },
+        {
+          "x": -6.3,
+          "y": -8.9
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "f1-12",
+      "kind": "wait",
+      "playerId": "f1",
+      "seconds": 999
+    },
+    {
+      "id": "d1-13",
+      "kind": "wait",
+      "playerId": "d1",
+      "seconds": 0.5
+    },
+    {
+      "id": "d1-14",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": 2.3,
+          "y": 2.6
+        },
+        {
+          "x": 1.7,
+          "y": 3.4
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "d1-15",
+      "kind": "wait",
+      "playerId": "d1",
+      "seconds": 0.6
+    },
+    {
+      "id": "d1-16",
+      "kind": "skate",
+      "playerId": "d1",
+      "path": [
+        {
+          "x": 0.6,
+          "y": 1.4
+        },
+        {
+          "x": -2.6,
+          "y": -0.8
+        },
+        {
+          "x": -5.6,
+          "y": -2.6
+        },
+        {
+          "x": -6.4,
+          "y": -3.8
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d1-17",
+      "kind": "wait",
+      "playerId": "d1",
+      "seconds": 999
+    },
+    {
+      "id": "f2-18",
+      "kind": "wait",
+      "playerId": "f2",
+      "seconds": 8.7
+    },
+    {
+      "id": "f2-19",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": -4.8,
+          "y": -7.95
+        },
+        {
+          "x": -3.0,
+          "y": -7.95
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "d2-20",
+      "kind": "wait",
+      "playerId": "d2",
+      "seconds": 8.7
+    },
+    {
+      "id": "d2-21",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": -4.8,
+          "y": -3.8
+        },
+        {
+          "x": -3.1,
+          "y": -3.8
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "f2-22",
+      "kind": "wait",
+      "playerId": "f2",
+      "seconds": 0.0
+    },
+    {
+      "id": "f2-23",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": -1.9,
+          "y": -9.1
+        },
+        {
+          "x": -0.4,
+          "y": -9.0
+        },
+        {
+          "x": 0.8,
+          "y": -9.1
+        },
+        {
+          "x": 1.8,
+          "y": -8.6
+        },
+        {
+          "x": 2.1,
+          "y": -7.7
+        },
+        {
+          "x": 1.7,
+          "y": -6.8
+        },
+        {
+          "x": 0.8,
+          "y": -6.4
+        },
+        {
+          "x": -0.1,
+          "y": -6.8
+        },
+        {
+          "x": -0.5,
+          "y": -7.7
+        },
+        {
+          "x": -0.1,
+          "y": -8.7
+        },
+        {
+          "x": 0.9,
+          "y": -9.3
+        },
+        {
+          "x": 2.6,
+          "y": -9.5
+        },
+        {
+          "x": 4.5,
+          "y": -9.3
+        },
+        {
+          "x": 6.1,
+          "y": -8.5
+        },
+        {
+          "x": 6.3,
+          "y": -6.0
+        },
+        {
+          "x": 6.0,
+          "y": -3.4
+        },
+        {
+          "x": 5.3,
+          "y": -0.9
+        },
+        {
+          "x": 4.4,
+          "y": 1.5
+        },
+        {
+          "x": 3.8,
+          "y": 2.3
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "f2-24",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": 4.1,
+          "y": 2.2
+        },
+        {
+          "x": 4.0,
+          "y": 2.6
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "d2-25",
+      "kind": "wait",
+      "playerId": "d2",
+      "seconds": 0.3
+    },
+    {
+      "id": "d2-26",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": -1.6,
+          "y": -4.6
+        },
+        {
+          "x": 0.0,
+          "y": -5.3
+        },
+        {
+          "x": 0.8,
+          "y": -5.35
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d2-27",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": 1.7,
+          "y": -5.0
+        },
+        {
+          "x": 2.1,
+          "y": -4.0
+        },
+        {
+          "x": 1.7,
+          "y": -3.0
+        },
+        {
+          "x": 0.8,
+          "y": -2.7
+        },
+        {
+          "x": -0.1,
+          "y": -3.0
+        },
+        {
+          "x": -0.5,
+          "y": -4.0
+        },
+        {
+          "x": -0.1,
+          "y": -4.9
+        },
+        {
+          "x": 0.8,
+          "y": -5.3
+        }
+      ],
+      "speed": "slow",
+      "backward": true
+    },
+    {
+      "id": "d2-28",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": 2.4,
+          "y": -5.7
+        },
+        {
+          "x": 3.9,
+          "y": -6.0
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d2-29",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": 4.4,
+          "y": -4.5
+        },
+        {
+          "x": 4.4,
+          "y": -2.0
+        },
+        {
+          "x": 3.9,
+          "y": 0.3
+        },
+        {
+          "x": 3.2,
+          "y": 2.0
+        }
+      ],
+      "speed": "normal",
+      "backward": true
+    },
+    {
+      "id": "f2-30",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": 3.6,
+          "y": 3.1
+        },
+        {
+          "x": 3.2,
+          "y": 3.8
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "f2-31",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": 3.9,
+          "y": 4.4
+        },
+        {
+          "x": 4.7,
+          "y": 4.1
+        },
+        {
+          "x": 4.9,
+          "y": 3.2
+        },
+        {
+          "x": 4.4,
+          "y": 2.5
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "f2-32",
+      "kind": "skate",
+      "playerId": "f2",
+      "path": [
+        {
+          "x": 4.4,
+          "y": 2.6
+        },
+        {
+          "x": 3.6,
+          "y": 0.2
+        },
+        {
+          "x": -0.8,
+          "y": -2.6
+        },
+        {
+          "x": -1.8,
+          "y": -6.5
+        },
+        {
+          "x": -4.6,
+          "y": -9.4
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "f2-33",
+      "kind": "wait",
+      "playerId": "f2",
+      "seconds": 999
+    },
+    {
+      "id": "d2-34",
+      "kind": "poke",
+      "playerId": "d2",
+      "targetId": "f2",
+      "awayFrom": {
+        "x": -0.3,
+        "y": 6.25
+      },
+      "speed": "normal"
+    },
+    {
+      "id": "d2-35",
+      "kind": "play",
+      "playerId": "d2",
+      "seconds": 1.6,
+      "keepPuck": true
+    },
+    {
+      "id": "d2-36",
+      "kind": "pass",
+      "playerId": "d2",
+      "toPlayerId": "co"
+    },
+    {
+      "id": "d2-37",
+      "kind": "skate",
+      "playerId": "d2",
+      "path": [
+        {
+          "x": -1.0,
+          "y": 1.0
+        },
+        {
+          "x": -4.4,
+          "y": -1.4
+        },
+        {
+          "x": -5.6,
+          "y": -2.2
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "d2-38",
+      "kind": "wait",
+      "playerId": "d2",
+      "seconds": 999
+    }
+  ],
+  "settings": {
+    "durationSec": 22,
+    "seed": 1,
+    "autonomous": true,
+    "homeAttacks": "left",
+    "layout": "corner",
+    "offside": false,
+    "colors": {
+      "home": "blue",
+      "away": "red"
+    }
+  },
+  "notes": "Ett hörn. Målet står en bit ut från mitten, så att nästa hörn kan köra en egen övning med eget mål. Kör gärna samma övning i båda hörnen på samma sida, spegelvänd.\n\nUppställning: en kö med backar (D1) och en kö med forwards (F1). Tränaren (Co) står vid kön med pucken och startar varje par. Tre koner: en inne i cirkeln, en ute vid blålinjen och en vid sargen.\n\n1. Båda startar samtidigt. F1 har pucken, D1 är utan.\n2. Båda åker först ett varv medurs runt sin kon: F1 med puck runt den yttre konen, D1 baklänges runt den inre konen.\n3. F1 åker sedan längs blålinjen, runt det tredje hindret vid sargen och ned längs sargen mot mål.\n4. D1 vänder framåt efter sitt varv och åker ut på insidan av sargkonen. När F1 kommer ut ur andra svängen vänder D1 till baklänges och ligger nära, 1,5–2 meter, mellan F1 och mål (gap control). Nu är D1 försvarare och F1 anfallare.\n5. F1 vill göra mål. D1 tar insidan, mellan F1 och mål, och styr F1 mot sargen (styr). F1 skyddar pucken och försöker ta sig till mål (kamp, gör mål).\n6. Nästa par startar när det förra är klart. Byt kö efter varje repetition.\n\nSyfte:\n- F1: fart med puck, tight turns runt konerna, stopp med pucken, skydda pucken med kroppen och avslut under press.\n- D1: vändning framlänges–baklänges–framlänges, vinkla av, klubban på isen, stick-on-puck och kroppen mellan motståndaren och mål.\n- Banorna är lagda så att D1 och F1 kommer fram ungefär samtidigt. Den som slarvar i sina vändningar förlorar duellen."
+}

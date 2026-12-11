@@ -323,7 +323,8 @@ export function Board({ sim, corner }: { sim: SimResult; corner?: ReactNode }) {
   const { scenario, tool, time, playing, selectedId, pending, showPaths, showTrails, showDetails, activeRound } = st
   const editing = st.editing && !playing
   const field = fieldOf(scenario.settings)
-  const mirrored = useView3d((s) => s.mirror) && field.layout === 'corner'
+  const mirrored = useView3d((s) => s.mirror) !== !!scenario.settings.mirror && field.layout === 'corner'
+  useEffect(() => useView3d.getState().setMirror(false), [scenario.id])
   const view = `${-field.halfLength - PAD} ${-field.halfWidth - PAD} ${2 * (field.halfLength + PAD)} ${2 * (field.halfWidth + PAD)}`
   const shownRound = editing ? activeRound : roundAt(scenario, time)
   const ctx = useMemo(() => editContext(scenario, shownRound, sim), [scenario, shownRound, sim])
@@ -719,7 +720,13 @@ export function Board({ sim, corner }: { sim: SimResult; corner?: ReactNode }) {
             />
           ))}
 
-          {scenario.cones?.map((c) => (
+          {scenario.labels?.map((l) => (
+          <text key={l.id} x={l.pos.x} y={l.pos.y} textAnchor="middle" dominantBaseline="central" fontSize={l.size ?? 2.4} fontWeight={800} fill="#c81e1e" style={{ pointerEvents: 'none' }}>
+            {l.text}
+          </text>
+        ))}
+
+        {scenario.cones?.map((c) => (
             <g key={c.id} transform={`translate(${c.pos.x} ${c.pos.y})`} style={{ cursor: 'pointer' }}>
               <circle r={0.55} fill="#fb923c" stroke="#c2410c" strokeWidth={0.1} />
               <circle r={0.2} fill="#fff7ed" />

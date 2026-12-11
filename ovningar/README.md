@@ -1,0 +1,23 @@
+# Övningsbank
+
+Standardövningar som återanvänds i träningspassen. Varje fil är en övning (Scenario) i samma format som appen använder. Passen i `traningspass/` refererar till övningarna med `{ "ref": "<id>" }`, och kan ge dem ett annat namn eller en annan beskrivning för just det passet med `name` och `notes`. En hörnövning kan visas spegelvänd med `"mirror": true`.
+
+Beskrivningen i en övning är allmän. Det som gäller en viss station, till exempel var den står och vilket nummer den har, skrivs i passet.
+
+I appen finns övningarna under *Inbyggda pass – Övningsbank*, grupperade per plan. Starta om `npm run dev` efter att en ny fil har lagts till.
+
+| Id | Namn | Plan | Innehåll | Används i |
+|---|---|---|---|---|
+| `1-mot-1-styr-kamp` | 1 mot 1: styr, kamp, gör mål | Hörn | F med puck och D runt varsin kon medurs, F runt tredje hindret, D med gap control längs sargen, 1 mot 1 till mål | 2026-12-01 |
+| `2-mot-2-avlastare-horn` | 2 mot 2 med avlastare | Hörn | 2 mot 2 med en avlastare per lag, två mål mot varandra i hörnet | 2026-12-01 |
+| `2-mot-2-med-avlastare` | Spel: 2 mot 2 med avlastare | Zonspel | 2 mot 2 med avlastare bakom målen, hela zonen | 2026-12-07 |
+| `2-mot-2-passningsmatch` | 2 mot 2 passningsmatch | Hörn | 2 mot 2 utan mål, flest passningar inom laget | 2026-12-10 |
+| `4-pass-avslut-1v1` | 4 passningar och avslut 1 mot 1 | Hörn | Fyra passningar, vändning runt däck, avslut och 1 mot 1 | 2026-12-10 |
+| `baklangesakning` | Skridskoåkning: baklängesåkning | Mittzon | Baklängesåkning runt tre öar med kon, sarg och kon | 2026-12-07 |
+| `fortnite` | Fortnite: sista man med puck | Hörn | Tävling i tekningscirkeln: skydda din puck och peta bort de andras | 2026-12-01, 2026-12-10 |
+| `give-and-go-uppspel` | Give & Go: uppspel grund | Zonspel | Give & go i uppspel, två speglade banor med back bakom mållinjen | 2026-12-07 |
+| `passningar-och-vanda` | Passningar och vända | Hörn | Passningar och vändningar med väggspel runt hinder, avslut | 2026-12-10 |
+| `passningar-ta-emot-kontroll` | Passningar, ta emot, kontroll, gör mål | Mittzon | Passningskedja med mottagning baklänges och i fart, passningar i farten, avslut | 2026-12-01 |
+| `pollys-corner` | Pollys corner | Zonspel | Pollys corner: passningar med tränaren, vändningar runt däck och skott | 2026-12-10 |
+| `zon-1v1-angling` | Zonspel 1 mot 1 - angling | Zonspel | Zonspel 1 mot 1 där försvararen anglar mot sargen | zonspel-1-mot-1 |
+| `zon-1v1` | Zonspel 1 mot 1 | Zonspel | Zonspel 1 mot 1 rakt på mål | zonspel-1-mot-1 |

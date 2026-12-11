@@ -1,0 +1,261 @@
+{
+  "id": "2-mot-2-avlastare-horn",
+  "name": "2 mot 2 med avlastare",
+  "updatedAt": "2026-12-01T12:00:00.000Z",
+  "players": [
+    {
+      "id": "h1",
+      "team": "home",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": 1.9,
+        "y": -2.5
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "h2",
+      "team": "home",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -3.3,
+        "y": -1.7
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "hav",
+      "team": "home",
+      "role": "F",
+      "label": "A",
+      "pos": {
+        "x": 0.6,
+        "y": 8.8
+      },
+      "heading": -1.57,
+      "support": true
+    },
+    {
+      "id": "a1",
+      "team": "away",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": 2.5,
+        "y": 2.7
+      },
+      "heading": -1.57
+    },
+    {
+      "id": "a2",
+      "team": "away",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -3.7,
+        "y": 3.4
+      },
+      "heading": -1.57
+    },
+    {
+      "id": "aav",
+      "team": "away",
+      "role": "F",
+      "label": "A",
+      "pos": {
+        "x": -0.6,
+        "y": -8.8
+      },
+      "heading": 1.57,
+      "support": true
+    },
+    {
+      "id": "gl",
+      "team": "home",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": -0.6,
+        "y": -5.9
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "gr",
+      "team": "away",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": 0.6,
+        "y": 6.1
+      },
+      "heading": -1.57
+    },
+    {
+      "id": "co",
+      "team": "away",
+      "role": "C",
+      "label": "Co",
+      "pos": {
+        "x": -6.9,
+        "y": 1.25
+      },
+      "heading": 0
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": -6.35,
+        "y": 1.25
+      }
+    },
+    {
+      "id": "r0",
+      "pos": {
+        "x": -7.1,
+        "y": 0.2
+      },
+      "spare": true
+    },
+    {
+      "id": "r1",
+      "pos": {
+        "x": -6.75,
+        "y": 0.2
+      },
+      "spare": true
+    },
+    {
+      "id": "r2",
+      "pos": {
+        "x": -7.1,
+        "y": 0.55
+      },
+      "spare": true
+    },
+    {
+      "id": "r3",
+      "pos": {
+        "x": -6.75,
+        "y": 0.55
+      },
+      "spare": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "mal-bla",
+      "pos": {
+        "x": -0.6,
+        "y": -6.5
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mal-sarg",
+      "pos": {
+        "x": 0.6,
+        "y": 6.7
+      },
+      "angle": -1.5708
+    }
+  ],
+  "actions": [
+    {
+      "id": "co-1",
+      "kind": "wait",
+      "playerId": "co",
+      "seconds": 0.6
+    },
+    {
+      "id": "co-2",
+      "kind": "pass",
+      "playerId": "co",
+      "toPlayerId": "h2"
+    },
+    {
+      "id": "co-3",
+      "kind": "wait",
+      "playerId": "co",
+      "seconds": 7.6
+    },
+    {
+      "id": "co-4",
+      "kind": "skate",
+      "playerId": "co",
+      "path": [
+        {
+          "x": -6.9,
+          "y": 0.9
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "co-5",
+      "kind": "wait",
+      "playerId": "co",
+      "seconds": 0.4
+    },
+    {
+      "id": "co-6",
+      "kind": "pass",
+      "playerId": "co",
+      "toPlayerId": "a1"
+    },
+    {
+      "id": "co-7",
+      "kind": "wait",
+      "playerId": "co",
+      "seconds": 999
+    },
+    {
+      "id": "a1-8",
+      "kind": "play",
+      "playerId": "a1",
+      "seconds": 8.4
+    },
+    {
+      "id": "a1-9",
+      "kind": "wait",
+      "playerId": "a1",
+      "seconds": 30,
+      "untilPuck": true
+    },
+    {
+      "id": "a1-10",
+      "kind": "skate",
+      "playerId": "a1",
+      "path": [
+        {
+          "x": -2.4,
+          "y": -2.6
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "a1-11",
+      "kind": "pass",
+      "playerId": "a1",
+      "toPlayerId": "aav"
+    }
+  ],
+  "settings": {
+    "durationSec": 17.5,
+    "seed": 5,
+    "autonomous": true,
+    "homeAttacks": "right",
+    "layout": "corner",
+    "offside": false,
+    "colors": {
+      "home": "black",
+      "away": "blue"
+    }
+  },
+  "notes": "Ett hörn: 2 mot 2 med en avlastare (A) per lag. Två mål står mot varandra, ett vid blålinjen och ett nere vid sargen, och båda har målvakt. Tränaren (Co) står vid mittlinjen med puckarna.\n\nSvarta anfaller målet nere vid sargen och har sin avlastare bakom det målet. Blå (vita på ritningen) anfaller målet vid blålinjen och har sin avlastare bakom det.\n\nRegler:\n- Tränaren spelar in pucken. Laget med puck får använda sin avlastare, så det blir 3 mot 2.\n- Avlastaren står bakom målet och får röra sig i sidled. Hen spelar tillbaka direkt, får inte göra mål och får inte tacklas.\n- Spela 30–45 sekunders byten. Avlastarna byter in efter varje byte.\n- När pucken går ut eller det blir mål spelar tränaren in en ny puck direkt.\n\nVarför: matchlik spelförståelse i ett litet område. Många puckvinster, mycket avslut och snabba omställningar. Avlastaren lär spelarna att spela sig fria bakom och framför mål, och att passa och gå.\n\nFokus för 10-åringar:\n- Passa avlastaren och gå direkt mot mål eller till en fri yta.\n- Huvudet upp. Var är min medspelare, var är avlastaren?\n- Försvara mellan motståndaren och eget mål, med klubban i passningsvägen.\n- Ställ om direkt när pucken vinns."
+}

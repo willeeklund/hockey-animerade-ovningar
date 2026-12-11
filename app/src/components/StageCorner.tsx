@@ -61,13 +61,14 @@ function ViewToggle() {
 }
 
 function MirrorToggle() {
-  const layout = useEditor((s) => s.scenario.settings.layout)
+  const settings = useEditor((s) => s.scenario.settings)
   const on3d = useView3d((s) => s.on)
-  const mirror = useView3d((s) => s.mirror)
+  const flip = useView3d((s) => s.mirror)
   const setMirror = useView3d((s) => s.setMirror)
-  if (layout !== 'corner' || on3d) return null
+  if (settings.layout !== 'corner' || on3d) return null
+  const mirror = flip !== !!settings.mirror
   return (
-    <button className={`corner-btn ${mirror ? 'on' : ''}`} onClick={() => setMirror(!mirror)} title={mirror ? 'Visa hörnet som det är ritat' : 'Spegelvänd övningen, för hörnet på andra sidan'} aria-pressed={mirror}>
+    <button className={`corner-btn ${mirror ? 'on' : ''}`} onClick={() => setMirror(!flip)} title={mirror ? 'Visa hörnet utan spegelvändning' : 'Spegelvänd övningen, för hörnet på andra sidan'} aria-pressed={mirror}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 3v18" strokeDasharray="2 2.5" />
         <path d="M9 7 3 17h6z" fill="currentColor" />

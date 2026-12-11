@@ -1,0 +1,192 @@
+{
+  "id": "2-mot-2-passningsmatch",
+  "name": "2 mot 2 passningsmatch",
+  "updatedAt": "2026-12-10T12:00:00.000Z",
+  "players": [
+    {
+      "id": "d1",
+      "team": "home",
+      "role": "D",
+      "label": "D1",
+      "pos": {
+        "x": -3.63,
+        "y": -4.67
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "d2",
+      "team": "home",
+      "role": "D",
+      "label": "D2",
+      "pos": {
+        "x": 2.25,
+        "y": 0.54
+      },
+      "heading": 1.57
+    },
+    {
+      "id": "f1",
+      "team": "away",
+      "role": "F",
+      "label": "F1",
+      "pos": {
+        "x": -0.45,
+        "y": 0.39
+      },
+      "heading": -1.57
+    },
+    {
+      "id": "f2",
+      "team": "away",
+      "role": "F",
+      "label": "F2",
+      "pos": {
+        "x": 3.57,
+        "y": -4.83
+      },
+      "heading": -1.57
+    },
+    {
+      "id": "d3",
+      "team": "home",
+      "role": "D",
+      "label": "D",
+      "pos": {
+        "x": -4.55,
+        "y": 7.33
+      },
+      "heading": -1.57,
+      "idle": true
+    },
+    {
+      "id": "d4",
+      "team": "home",
+      "role": "D",
+      "label": "D",
+      "pos": {
+        "x": -0.45,
+        "y": 7.33
+      },
+      "heading": -1.57,
+      "idle": true
+    },
+    {
+      "id": "d5",
+      "team": "home",
+      "role": "D",
+      "label": "D",
+      "pos": {
+        "x": 3.16,
+        "y": 7.33
+      },
+      "heading": -1.57,
+      "idle": true
+    },
+    {
+      "id": "f3",
+      "team": "away",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": -4.55,
+        "y": -9.6
+      },
+      "heading": 1.57,
+      "idle": true
+    },
+    {
+      "id": "f4",
+      "team": "away",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 0.08,
+        "y": -9.6
+      },
+      "heading": 1.57,
+      "idle": true
+    },
+    {
+      "id": "f5",
+      "team": "away",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 4.73,
+        "y": -9.6
+      },
+      "heading": 1.57,
+      "idle": true
+    },
+    {
+      "id": "t",
+      "team": "home",
+      "role": "C",
+      "label": "T",
+      "pos": {
+        "x": -6.91,
+        "y": -2.83
+      },
+      "heading": 0
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": 2.25,
+        "y": -0.11
+      }
+    },
+    {
+      "id": "r0",
+      "pos": {
+        "x": -6.21,
+        "y": -3.13
+      },
+      "spare": true
+    },
+    {
+      "id": "r1",
+      "pos": {
+        "x": -5.91,
+        "y": -3.13
+      },
+      "spare": true
+    },
+    {
+      "id": "r2",
+      "pos": {
+        "x": -6.21,
+        "y": -2.83
+      },
+      "spare": true
+    },
+    {
+      "id": "r3",
+      "pos": {
+        "x": -5.91,
+        "y": -2.83
+      },
+      "spare": true
+    }
+  ],
+  "goals": [],
+  "actions": [],
+  "settings": {
+    "durationSec": 15,
+    "seed": 6,
+    "autonomous": true,
+    "homeAttacks": "left",
+    "layout": "corner",
+    "offside": false,
+    "area": {
+      "x0": -7.0,
+      "y0": -9.2,
+      "x1": 7.0,
+      "y1": 6.0
+    }
+  },
+  "notes": "2 mot 2 utan målvakt. Passa så många passningar som möjligt inom laget. Övriga spelare väntar på linjerna.\n\nPuck ur spel: tränaren lägger in en ny puck.\n\nExtra: en spelare på linjen måste passa tillbaka till någon ute på planen.\n\nSyfte: skydda pucken, titta upp, leta fria ytor, kommunicera (ropa, klappa med klubban)."
+}

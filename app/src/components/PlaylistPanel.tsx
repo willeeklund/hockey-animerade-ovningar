@@ -2,7 +2,9 @@ import { useState, type ChangeEvent, type ReactNode } from 'react'
 import { builtinPass } from '../editor/courses'
 import { MY_PASS, SHARED_PASS } from '../editor/storage'
 import { useEditor } from '../editor/store'
-import type { TrainingPass } from '../model/types'
+import type { TrainingPass, TrainingPassFile } from '../model/types'
+import { resolvePass } from '../editor/library'
+import { OVERVIEW_ID } from '../editor/overview'
 import { PassSourceSelect } from './PassPicker'
 import { Section } from './Section'
 
@@ -30,7 +32,7 @@ export function PlaylistPanel({ extra }: { extra?: ReactNode }) {
     e.target.value = ''
     if (!file) return
     try {
-      const pass = JSON.parse(await file.text()) as TrainingPass
+      const pass = resolvePass(JSON.parse(await file.text()) as TrainingPassFile)
       if (!Array.isArray(pass.scenarios) || pass.scenarios.some((s) => !Array.isArray(s.players))) throw new Error()
       importPass(pass)
       setError(null)
@@ -43,12 +45,18 @@ export function PlaylistPanel({ extra }: { extra?: ReactNode }) {
 
   if (builtin) {
     const { pass } = builtin
+    const overview = pass.scenarios.find((s) => s.id === OVERVIEW_ID)
     return (
       <Section id="pass" title="Träningspass" extra={extra}>
         {sourcePicker}
         {pass.notes && <p className="hint small">{pass.notes}</p>}
+        {overview && (
+          <button className={`pl-overview ${overview.id === scenario.id ? 'current' : ''}`} onClick={() => load(overview)} title={overview.notes}>
+            ▦ Översikt
+          </button>
+        )}
         <ol className="playlist">
-          {pass.scenarios.map((s) => (
+          {pass.scenarios.filter((s) => s !== overview).map((s) => (
             <li key={s.id} className={s.id === scenario.id ? 'current' : ''}>
               <button className="pl-name" onClick={() => load(s)} title={s.notes ?? 'Öppna övningen'}>
                 {s.name}
