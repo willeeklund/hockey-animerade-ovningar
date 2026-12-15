@@ -1,0 +1,474 @@
+{
+  "id": "teknik-kontroll-bana-2",
+  "name": "Teknik och kontroll: bana 2",
+  "updatedAt": "2026-01-01T12:00:00.000Z",
+  "players": [
+    {
+      "id": "p1",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 5.65,
+        "y": 12.35
+      },
+      "heading": -1.571
+    },
+    {
+      "id": "p2",
+      "team": "home",
+      "role": "F",
+      "label": "F",
+      "pos": {
+        "x": 7.23,
+        "y": 12.35
+      },
+      "heading": -1.571
+    },
+    {
+      "id": "mv",
+      "team": "away",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": 4.28,
+        "y": -11.12
+      },
+      "heading": 1.571
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": 5.65,
+        "y": 11.9
+      }
+    },
+    {
+      "id": "k2",
+      "pos": {
+        "x": 7.23,
+        "y": 11.9
+      }
+    },
+    {
+      "id": "sp0",
+      "pos": {
+        "x": 8.23,
+        "y": 12.15
+      },
+      "spare": true
+    },
+    {
+      "id": "sp1",
+      "pos": {
+        "x": 8.53,
+        "y": 12.15
+      },
+      "spare": true
+    },
+    {
+      "id": "sp2",
+      "pos": {
+        "x": 8.23,
+        "y": 12.45
+      },
+      "spare": true
+    },
+    {
+      "id": "sp3",
+      "pos": {
+        "x": 8.53,
+        "y": 12.45
+      },
+      "spare": true
+    }
+  ],
+  "cones": [
+    {
+      "id": "dack1",
+      "pos": {
+        "x": 3.5,
+        "y": 8.82
+      }
+    },
+    {
+      "id": "dack2",
+      "pos": {
+        "x": 3.5,
+        "y": 4.89
+      }
+    },
+    {
+      "id": "dack3",
+      "pos": {
+        "x": 3.5,
+        "y": 1.55
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "mal",
+      "pos": {
+        "x": 4.28,
+        "y": -11.72
+      },
+      "angle": 1.5708
+    }
+  ],
+  "actions": [
+    {
+      "id": "tkb-p1-1",
+      "kind": "wait",
+      "playerId": "p1",
+      "seconds": 0.5
+    },
+    {
+      "id": "tkb-p1-2",
+      "kind": "skate",
+      "playerId": "p1",
+      "path": [
+        {
+          "x": 4.91,
+          "y": 10.19
+        },
+        {
+          "x": 4.75,
+          "y": 8.7
+        },
+        {
+          "x": 3.89,
+          "y": 6.85
+        },
+        {
+          "x": 2.32,
+          "y": 5.48
+        },
+        {
+          "x": 2.4,
+          "y": 3.91
+        },
+        {
+          "x": 3.89,
+          "y": 2.93
+        },
+        {
+          "x": 4.75,
+          "y": 1.55
+        },
+        {
+          "x": 4.36,
+          "y": -0.41
+        },
+        {
+          "x": 2.32,
+          "y": -2.57
+        },
+        {
+          "x": 1.85,
+          "y": -4.73
+        },
+        {
+          "x": 2.0,
+          "y": -6.7
+        },
+        {
+          "x": 2.91,
+          "y": -8.07
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "tkb-p1-3",
+      "kind": "skate",
+      "playerId": "p1",
+      "path": [
+        {
+          "x": 3.5,
+          "y": -8.66
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "tkb-p1-4",
+      "kind": "shoot",
+      "playerId": "p1",
+      "goal": "left",
+      "goalId": "mal",
+      "aim": 0.5
+    },
+    {
+      "id": "tkb-p1-5",
+      "kind": "skate",
+      "playerId": "p1",
+      "path": [
+        {
+          "x": 7.42,
+          "y": -9.05
+        },
+        {
+          "x": 7.62,
+          "y": -1.98
+        },
+        {
+          "x": 7.54,
+          "y": 6.66
+        },
+        {
+          "x": 7.42,
+          "y": 11.37
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "tkb-p2-6",
+      "kind": "wait",
+      "playerId": "p2",
+      "seconds": 5.5
+    },
+    {
+      "id": "tkb-p2-7",
+      "kind": "skate",
+      "playerId": "p2",
+      "path": [
+        {
+          "x": 5.65,
+          "y": 12.35
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "tkb-p2-8",
+      "kind": "skate",
+      "playerId": "p2",
+      "path": [
+        {
+          "x": 4.91,
+          "y": 10.19
+        },
+        {
+          "x": 4.75,
+          "y": 8.7
+        },
+        {
+          "x": 3.89,
+          "y": 6.85
+        },
+        {
+          "x": 2.32,
+          "y": 5.48
+        },
+        {
+          "x": 2.4,
+          "y": 3.91
+        },
+        {
+          "x": 3.89,
+          "y": 2.93
+        },
+        {
+          "x": 4.75,
+          "y": 1.55
+        },
+        {
+          "x": 4.36,
+          "y": -0.41
+        },
+        {
+          "x": 2.32,
+          "y": -2.57
+        },
+        {
+          "x": 1.85,
+          "y": -4.73
+        },
+        {
+          "x": 2.0,
+          "y": -6.7
+        },
+        {
+          "x": 2.91,
+          "y": -8.07
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "tkb-p2-9",
+      "kind": "skate",
+      "playerId": "p2",
+      "path": [
+        {
+          "x": 3.5,
+          "y": -8.66
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "tkb-p2-10",
+      "kind": "shoot",
+      "playerId": "p2",
+      "goal": "left",
+      "goalId": "mal",
+      "aim": -0.5
+    },
+    {
+      "id": "tkb-p2-11",
+      "kind": "skate",
+      "playerId": "p2",
+      "path": [
+        {
+          "x": 7.42,
+          "y": -9.05
+        },
+        {
+          "x": 7.62,
+          "y": -1.98
+        },
+        {
+          "x": 7.54,
+          "y": 6.66
+        },
+        {
+          "x": 7.42,
+          "y": 11.37
+        }
+      ],
+      "speed": "normal"
+    }
+  ],
+  "settings": {
+    "durationSec": 15,
+    "seed": 1,
+    "autonomous": false,
+    "homeAttacks": "left",
+    "layout": "neutral",
+    "offside": false,
+    "colors": {
+      "home": "black",
+      "away": "black"
+    }
+  },
+  "notes": "Halva mittzonen som en bana, avdelad med sargbitar längs mittlinjen och blålinjen. Mål med målvakt vid sargen. Kö nere vid andra sargen, alla med puck. Nästa spelare startar när den förra är halvvägs.\n\n1. Starta nere vid sargen. Åk slalom med pucken mellan de tre däcken.\n2. Använd sargbitarna (blå och gul) vid sidan: spela pucken mot dem och ta emot returen.\n3. Ta pucken runt det gula hindret och sedan runt sargbiten (blå).\n4. Skjut på målvakten och åk tillbaka längs blålinjen till kön.\n\nSyfte: puckkontroll i fart runt hinder: tighta vändningar, föra pucken runt och förbi hinder och avslut.\n\nFokus: pucken nära kroppen, huvudet uppe mellan hindren och fart ut ur varje vändning.",
+  "dividers": [
+    {
+      "id": "bla",
+      "pos": {
+        "x": 4.01,
+        "y": -6.19
+      },
+      "angle": 0.0
+    },
+    {
+      "id": "gul-hinder",
+      "pos": {
+        "x": 4.01,
+        "y": -4.65
+      },
+      "angle": 0.0
+    },
+    {
+      "id": "gul",
+      "pos": {
+        "x": 6.05,
+        "y": 4.5
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla2",
+      "pos": {
+        "x": 5.97,
+        "y": -0.49
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt0",
+      "pos": {
+        "x": 0.16,
+        "y": -10.43
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt1",
+      "pos": {
+        "x": 0.16,
+        "y": -4.14
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt2",
+      "pos": {
+        "x": 0.16,
+        "y": 3.91
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt3",
+      "pos": {
+        "x": 0.16,
+        "y": 10.39
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje0",
+      "pos": {
+        "x": 8.01,
+        "y": -12.19
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje1",
+      "pos": {
+        "x": 8.01,
+        "y": -7.68
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje2",
+      "pos": {
+        "x": 8.01,
+        "y": -2.85
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje3",
+      "pos": {
+        "x": 8.01,
+        "y": 1.87
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje4",
+      "pos": {
+        "x": 8.01,
+        "y": 6.58
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "bla-linje5",
+      "pos": {
+        "x": 8.01,
+        "y": 10.58
+      },
+      "angle": 1.5708
+    }
+  ]
+}

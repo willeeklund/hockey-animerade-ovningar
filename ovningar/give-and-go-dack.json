@@ -1,0 +1,702 @@
+{
+  "id": "give-and-go-dack",
+  "name": "Give & go med däck och avslut",
+  "updatedAt": "2026-01-01T12:00:00.000Z",
+  "players": [
+    {
+      "id": "a",
+      "team": "home",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": -4.84,
+        "y": 7.88
+      },
+      "heading": 0.0
+    },
+    {
+      "id": "b",
+      "team": "home",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -4.76,
+        "y": -6.61
+      },
+      "heading": 1.571
+    },
+    {
+      "id": "c",
+      "team": "home",
+      "role": "F",
+      "label": "3",
+      "pos": {
+        "x": 5.06,
+        "y": -6.93
+      },
+      "heading": 3.142
+    },
+    {
+      "id": "mv",
+      "team": "away",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": -0.62,
+        "y": 5.43
+      },
+      "heading": -1.571
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": -4.44,
+        "y": 7.48
+      }
+    },
+    {
+      "id": "sp0",
+      "pos": {
+        "x": -6.24,
+        "y": 8.68
+      },
+      "spare": true
+    },
+    {
+      "id": "sp1",
+      "pos": {
+        "x": -5.94,
+        "y": 8.68
+      },
+      "spare": true
+    },
+    {
+      "id": "sp2",
+      "pos": {
+        "x": -6.24,
+        "y": 8.98
+      },
+      "spare": true
+    },
+    {
+      "id": "sp3",
+      "pos": {
+        "x": -5.94,
+        "y": 8.98
+      },
+      "spare": true
+    }
+  ],
+  "cones": [
+    {
+      "id": "dack",
+      "pos": {
+        "x": -0.62,
+        "y": -0.56
+      }
+    }
+  ],
+  "goals": [
+    {
+      "id": "mal",
+      "pos": {
+        "x": -0.62,
+        "y": 6.03
+      },
+      "angle": -1.5708
+    }
+  ],
+  "actions": [
+    {
+      "id": "gg-a-1",
+      "kind": "wait",
+      "playerId": "a",
+      "seconds": 0.5
+    },
+    {
+      "id": "gg-a-2",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": -5.04,
+          "y": 4.71
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gg-a-3",
+      "kind": "pass",
+      "playerId": "a",
+      "toPlayerId": "b"
+    },
+    {
+      "id": "gg-a-4",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": -6.0,
+          "y": 0.05
+        },
+        {
+          "x": -6.2,
+          "y": -6.0
+        },
+        {
+          "x": -5.65,
+          "y": -8.88
+        },
+        {
+          "x": -2.65,
+          "y": -9.45
+        },
+        {
+          "x": -0.22,
+          "y": -8.39
+        },
+        {
+          "x": 0.72,
+          "y": -7.74
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gg-a-5",
+      "kind": "wait",
+      "playerId": "a",
+      "seconds": 3,
+      "untilPuck": true
+    },
+    {
+      "id": "gg-a-6",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": 1.16,
+          "y": -6.85
+        },
+        {
+          "x": 0.51,
+          "y": -4.01
+        },
+        {
+          "x": -0.54,
+          "y": -1.98
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gg-a-7",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": -1.7,
+          "y": -1.2
+        },
+        {
+          "x": -1.75,
+          "y": 0.15
+        },
+        {
+          "x": -0.7,
+          "y": 0.45
+        },
+        {
+          "x": 0.6,
+          "y": 0.4
+        },
+        {
+          "x": 1.7,
+          "y": 0.4
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "gg-a-8",
+      "kind": "shoot",
+      "playerId": "a",
+      "goal": "left",
+      "goalId": "mal",
+      "aim": 0.4
+    },
+    {
+      "id": "gg-a-9",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": 2.6,
+          "y": -1.6
+        },
+        {
+          "x": -1.0,
+          "y": -4.6
+        },
+        {
+          "x": -4.76,
+          "y": -6.61
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gg-b-10",
+      "kind": "wait",
+      "playerId": "b",
+      "seconds": 3.5,
+      "untilPuck": true
+    },
+    {
+      "id": "gg-b-11",
+      "kind": "skate",
+      "playerId": "b",
+      "path": [
+        {
+          "x": -2.73,
+          "y": -6.65
+        },
+        {
+          "x": -1.72,
+          "y": -6.65
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gg-b-12",
+      "kind": "pass",
+      "playerId": "b",
+      "toPlayerId": "c"
+    },
+    {
+      "id": "gg-b-13",
+      "kind": "skate",
+      "playerId": "b",
+      "path": [
+        {
+          "x": -0.95,
+          "y": -7.18
+        },
+        {
+          "x": 0.11,
+          "y": -8.8
+        },
+        {
+          "x": 2.54,
+          "y": -9.53
+        },
+        {
+          "x": 4.65,
+          "y": -8.88
+        },
+        {
+          "x": 5.22,
+          "y": -8.15
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gg-c-14",
+      "kind": "wait",
+      "playerId": "c",
+      "seconds": 4.5,
+      "untilPuck": true
+    },
+    {
+      "id": "gg-c-15",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": 4.09,
+          "y": -6.85
+        },
+        {
+          "x": 2.54,
+          "y": -6.04
+        },
+        {
+          "x": 1.41,
+          "y": -5.15
+        },
+        {
+          "x": 0.51,
+          "y": -4.42
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gg-c-16",
+      "kind": "wait",
+      "playerId": "c",
+      "seconds": 0.35
+    },
+    {
+      "id": "gg-c-17",
+      "kind": "pass",
+      "playerId": "c",
+      "toPlayerId": "a"
+    },
+    {
+      "id": "gg-c-18",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": -0.38,
+          "y": -3.2
+        },
+        {
+          "x": -1.8,
+          "y": 1.06
+        },
+        {
+          "x": -3.06,
+          "y": 5.73
+        },
+        {
+          "x": -5.6,
+          "y": 8.3
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gh-c-19",
+      "kind": "wait",
+      "playerId": "c",
+      "seconds": 1.6
+    },
+    {
+      "id": "gh-c-20",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": -5.04,
+          "y": 4.71
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gh-c-21",
+      "kind": "pass",
+      "playerId": "c",
+      "toPlayerId": "a"
+    },
+    {
+      "id": "gh-c-22",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": -6.0,
+          "y": 0.05
+        },
+        {
+          "x": -6.2,
+          "y": -6.0
+        },
+        {
+          "x": -5.65,
+          "y": -8.88
+        },
+        {
+          "x": -2.65,
+          "y": -9.45
+        },
+        {
+          "x": -0.22,
+          "y": -8.39
+        },
+        {
+          "x": 0.72,
+          "y": -7.74
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gh-c-23",
+      "kind": "wait",
+      "playerId": "c",
+      "seconds": 3,
+      "untilPuck": true
+    },
+    {
+      "id": "gh-c-24",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": 1.16,
+          "y": -6.85
+        },
+        {
+          "x": 0.51,
+          "y": -4.01
+        },
+        {
+          "x": -0.54,
+          "y": -1.98
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gh-c-25",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": -1.7,
+          "y": -1.2
+        },
+        {
+          "x": -1.75,
+          "y": 0.15
+        },
+        {
+          "x": -0.7,
+          "y": 0.45
+        },
+        {
+          "x": 0.6,
+          "y": 0.4
+        },
+        {
+          "x": 1.7,
+          "y": 0.4
+        }
+      ],
+      "speed": "slow"
+    },
+    {
+      "id": "gh-c-26",
+      "kind": "shoot",
+      "playerId": "c",
+      "goal": "left",
+      "goalId": "mal",
+      "aim": -0.4
+    },
+    {
+      "id": "gh-c-27",
+      "kind": "skate",
+      "playerId": "c",
+      "path": [
+        {
+          "x": 2.6,
+          "y": -1.6
+        },
+        {
+          "x": -1.0,
+          "y": -4.6
+        },
+        {
+          "x": -4.76,
+          "y": -6.61
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gh-a-28",
+      "kind": "wait",
+      "playerId": "a",
+      "seconds": 12,
+      "untilPuck": true
+    },
+    {
+      "id": "gh-a-29",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": -2.73,
+          "y": -6.65
+        },
+        {
+          "x": -1.72,
+          "y": -6.65
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gh-a-30",
+      "kind": "pass",
+      "playerId": "a",
+      "toPlayerId": "b"
+    },
+    {
+      "id": "gh-a-31",
+      "kind": "skate",
+      "playerId": "a",
+      "path": [
+        {
+          "x": -0.95,
+          "y": -7.18
+        },
+        {
+          "x": 0.11,
+          "y": -8.8
+        },
+        {
+          "x": 2.54,
+          "y": -9.53
+        },
+        {
+          "x": 4.65,
+          "y": -8.88
+        },
+        {
+          "x": 5.22,
+          "y": -8.15
+        }
+      ],
+      "speed": "fast"
+    },
+    {
+      "id": "gh-b-32",
+      "kind": "wait",
+      "playerId": "b",
+      "seconds": 14,
+      "untilPuck": true
+    },
+    {
+      "id": "gh-b-33",
+      "kind": "skate",
+      "playerId": "b",
+      "path": [
+        {
+          "x": 4.09,
+          "y": -6.85
+        },
+        {
+          "x": 2.54,
+          "y": -6.04
+        },
+        {
+          "x": 1.41,
+          "y": -5.15
+        },
+        {
+          "x": 0.51,
+          "y": -4.42
+        }
+      ],
+      "speed": "normal"
+    },
+    {
+      "id": "gh-b-34",
+      "kind": "wait",
+      "playerId": "b",
+      "seconds": 0.35
+    },
+    {
+      "id": "gh-b-35",
+      "kind": "pass",
+      "playerId": "b",
+      "toPlayerId": "c"
+    },
+    {
+      "id": "gh-b-36",
+      "kind": "skate",
+      "playerId": "b",
+      "path": [
+        {
+          "x": -0.38,
+          "y": -3.2
+        },
+        {
+          "x": -1.8,
+          "y": 1.06
+        },
+        {
+          "x": -3.06,
+          "y": 5.73
+        },
+        {
+          "x": -5.6,
+          "y": 8.3
+        }
+      ],
+      "speed": "fast"
+    }
+  ],
+  "settings": {
+    "durationSec": 24,
+    "seed": 1,
+    "autonomous": false,
+    "homeAttacks": "left",
+    "layout": "corner",
+    "offside": false,
+    "colors": {
+      "home": "black",
+      "away": "black"
+    }
+  },
+  "notes": "Ett hörn med mål och målvakt. Tre positioner: 1 vid mållinjen, 2 vid blålinjen mot mitten och 3 uppe vid blålinjen vid sargen. Ett däck framför målet och en sargbit mellan däcket och målet.\n\n1. 1 åker ut med pucken och passar 2. Sedan åker 1 runt och upp längs blålinjen (go).\n2. 2 åker upp en bit och passar 3 vid sargen, och åker sedan upp till 3:s plats.\n3. 3 åker ned med pucken och lägger tillbaka till 1 som kommer i fart (give).\n4. 1 tar pucken in mot mitten, rundar däcket, kommer fram bakom sargbiten och skjuter.\n5. 3 åker till 1:s plats och 1 till 2:s plats. Nästa varv startar.\n\nSyfte: passa och gå, ta emot i fart och avsluta efter en vändning runt däcket.\n\nFokus: passa och åk direkt, var spelbar i fart, huvudet uppe vid mottagningen och tight vändning runt däcket med pucken nära.",
+  "dividers": [
+    {
+      "id": "bord",
+      "pos": {
+        "x": -0.62,
+        "y": 1.86
+      },
+      "angle": 0.0
+    },
+    {
+      "id": "mitt0",
+      "pos": {
+        "x": -7.5,
+        "y": -8.6
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt1",
+      "pos": {
+        "x": -7.5,
+        "y": -4.6
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt2",
+      "pos": {
+        "x": -7.5,
+        "y": -0.6
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt3",
+      "pos": {
+        "x": -7.5,
+        "y": 3.4
+      },
+      "angle": 1.5708
+    },
+    {
+      "id": "mitt4",
+      "pos": {
+        "x": -7.5,
+        "y": 7.4
+      },
+      "angle": 1.5708
+    }
+  ]
+}

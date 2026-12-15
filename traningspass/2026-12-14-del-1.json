@@ -1,0 +1,90 @@
+{
+  "name": "2026-12-14 del 1",
+  "notes": "Ispass med Team 15 U12, del 1. Sex stationer: give & go med däck och avslut i vänstra zonens två hörn (station 1 och 6), två teknikbanor för puckkontroll i mittzonen (station 2 och 3) och styrspel 1 mot 1 i högra zonens två hörn (station 4 och 5).",
+  "stations": [
+    {
+      "station": "1",
+      "exercise": "give-and-go-dack-station-1",
+      "area": "topLeft",
+      "label": {
+        "x": -24.7,
+        "y": -12.3
+      }
+    },
+    {
+      "station": "2",
+      "exercise": "teknik-kontroll-bana-1",
+      "area": "neutral",
+      "label": {
+        "x": -1.8,
+        "y": -12.0
+      }
+    },
+    {
+      "station": "3",
+      "exercise": "teknik-kontroll-bana-2",
+      "area": "neutral",
+      "label": {
+        "x": 1.3,
+        "y": -12.0
+      }
+    },
+    {
+      "station": "4",
+      "exercise": "styrspel-1v1-station-4",
+      "area": "topRight",
+      "label": {
+        "x": 24.3,
+        "y": -12.3
+      }
+    },
+    {
+      "station": "5",
+      "exercise": "styrspel-1v1",
+      "area": "bottomRight",
+      "label": {
+        "x": 24.3,
+        "y": 11.7
+      }
+    },
+    {
+      "station": "6",
+      "exercise": "give-and-go-dack",
+      "area": "bottomLeft",
+      "label": {
+        "x": -24.7,
+        "y": 11.1
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "ref": "give-and-go-dack",
+      "id": "give-and-go-dack-station-1",
+      "mirror": true,
+      "name": "Give & go (station 1)"
+    },
+    {
+      "ref": "teknik-kontroll-bana-1",
+      "name": "Teknik, kontroll: bana 1 (station 2)"
+    },
+    {
+      "ref": "teknik-kontroll-bana-2",
+      "name": "Teknik, kontroll: bana 2 (station 3)"
+    },
+    {
+      "ref": "styrspel-1v1",
+      "id": "styrspel-1v1-station-4",
+      "name": "Styrspel 1 mot 1 (station 4)"
+    },
+    {
+      "ref": "styrspel-1v1",
+      "mirror": true,
+      "name": "Styrspel 1 mot 1 (station 5)"
+    },
+    {
+      "ref": "give-and-go-dack",
+      "name": "Give & go (station 6)"
+    }
+  ]
+}
