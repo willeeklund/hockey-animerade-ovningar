@@ -1,6 +1,6 @@
 {
   "name": "2026-12-19",
-  "notes": "Ispass med tre stationer. Station 1 och 3: zonspel 3 mot 3 med målvakt tvärs över vänstra och högra zonen, matchlikt spel där spelarna använder samma tänk som i övningen. Station 2: Kungens kurva i mittzonen, med ett mål vid ena sargen som öppnar sig tvärs över isen. F1 åker i en kurva runt målet, fintar ett mål köksvägen så att målvakten går över, åker upp en bit och passar parallellt med mållinjen till F2 som timar sin åkning och får öppet mål.",
+  "notes": "Ispass med tre stationer. Station 1 och 3: zonspel 3 mot 3 med målvakt tvärs över vänstra och högra zonen, matchlikt spel där spelarna använder samma tänk som i övningen. Station 2: Kungens kurva i mittzonen, med målet mitt på isen vid ena sargen och ett led mitt för det. F1 åker moturs om den är högerfattad och medurs om den är vänsterfattad, runt målet, fintar ett mål köksvägen så att målvakten går över, åker upp en bit och passar parallellt med mållinjen till F2. F2 följer med åt samma håll i en lugn vid båge och timar sin åkning så att den får öppet mål.",
   "stations": [
     {
       "station": "1",
@@ -22,7 +22,7 @@
     {
       "ref": "zonspel-3-mot-3",
       "id": "zonspel-3-mot-3-station-1",
-      "name": "Zonspel 3 mot 3 med målvakt (station 1)"
+      "name": "Zonspel 3 mot 3 med målvakt"
     },
     {
       "ref": "kungens-kurva",
@@ -31,7 +31,7 @@
     {
       "ref": "zonspel-3-mot-3",
       "id": "zonspel-3-mot-3-station-3",
-      "name": "Zonspel 3 mot 3 med målvakt (station 3)"
+      "name": "Zonspel 3 mot 3 med målvakt"
     }
   ]
 }

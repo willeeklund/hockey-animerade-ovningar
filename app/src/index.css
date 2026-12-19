@@ -555,7 +555,9 @@ textarea.notes { width: 100%; resize: vertical; font: inherit; font-size: 13px; 
 .r3d-stick { position: absolute; right: 16px; bottom: 16px; z-index: 3; width: 100px; height: 100px; border-radius: 50%; background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; touch-action: none; backdrop-filter: blur(4px); }
 .r3d-stick i { width: 42px; height: 42px; border-radius: 50%; background: #facc15; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); pointer-events: none; }
 .app.presenting .r3d-stick { bottom: calc(64px + env(safe-area-inset-bottom)); }
-.r3d-free.touch { left: 12px; transform: none; align-items: flex-start; max-width: calc(100% - 140px); }
-.r3d-free.touch .r3d-free-views { justify-content: flex-start; }
+.r3d-free.with-stick { left: 12px; transform: none; align-items: flex-start; max-width: calc(100% - 140px); }
+.r3d-free.with-stick .r3d-free-views { justify-content: flex-start; }
 .r3d-touch-hint { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.82); color: #f8fafc; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; animation: r3d-fade 5s forwards; }
 @keyframes r3d-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.r3d-stick { cursor: grab; }
+.r3d-stick:active { cursor: grabbing; }

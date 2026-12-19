@@ -17,7 +17,7 @@ I appen finns övningarna under *Inbyggda pass – Övningsbank*, grupperade per
 | `fortnite` | Fortnite: sista man med puck | Hörn | Tävling i tekningscirkeln: skydda din puck och peta bort de andras | 2026-12-01, 2026-12-10 |
 | `give-and-go-dack` | Give & go med däck och avslut | Hörn | Tre positioner som roterar: passa och gå, väggspel via sargen, vändning runt däck och avslut förbi en sargbit | 2026-12-14 |
 | `give-and-go-uppspel` | Give & Go: uppspel grund | Zonspel | Give & go i uppspel, två speglade banor med back bakom mållinjen | 2026-12-07 |
-| `kungens-kurva` | Kungens kurva | Mittzon | F1 rundar målet i fart, fintar mål köksvägen så att målvakten går över, åker upp en bit och passar parallellt med mållinjen till F2 som timar sin åkning och får öppet mål | 2026-12-19 |
+| `kungens-kurva` | Kungens kurva | Mittzon | Ett led mitt för målet. F1 åker moturs (högerfattad) eller medurs (vänsterfattad) runt målet, fintar mål köksvägen så att målvakten går över och passar parallellt med mållinjen till F2, som följer med åt samma håll i en lugn vid båge och får öppet mål | 2026-12-19 |
 | `passningar-och-vanda` | Passningar och vända | Hörn | Passningar och vändningar med väggspel runt hinder, avslut | 2026-12-10 |
 | `passningar-runt-hinder` | Passningar runt hinder | Mittzon | Fyra par med ett hinder emellan: den som åker tar emot och passar tillbaka på var sida om hindret i ett U, roller byts efter fjärde passningen | 2026-12-11 |
 | `passningar-ta-emot-kontroll` | Passningar, ta emot, kontroll, gör mål | Mittzon | Passningskedja med mottagning baklänges och i fart, passningar i farten, avslut | 2026-12-01 |

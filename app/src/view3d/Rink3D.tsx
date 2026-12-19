@@ -742,7 +742,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         wantEye.set(E.ovTarget.x + Math.sin(o.az) * Math.cos(o.el) * o.dist, Math.sin(o.el) * o.dist, E.ovTarget.z + Math.cos(o.az) * Math.cos(o.el) * o.dist)
       }
       if (mode === 'free') {
-        const o = (E.free ??= freeView('all', s, field, E.w / E.h)!)
+        const o = (E.free ??= freeView('top', s, field, E.w / E.h)!)
         let right = E.stick.x
         let fwd = E.stick.y
         let turn = 0
@@ -1186,7 +1186,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       </div>
 
       {cam === 'free' && touchHint && <div className="r3d-touch-hint">1 finger: vrid · 2 fingrar: flytta och zooma · Spaken: åk</div>}
-      {cam === 'free' && coarse && (
+      {cam === 'free' && (
         <div
           className="r3d-stick"
           ref={stickRef}
@@ -1205,7 +1205,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         </div>
       )}
       {cam === 'free' && (
-        <div className={`r3d-free ${coarse ? 'touch' : ''}`}>
+        <div className="r3d-free with-stick">
           <div className="r3d-free-views" role="group" aria-label="Snabbvyer">
             {FREE_VIEWS.map(([key, label]) => (
               <button key={key} onClick={() => setFreeView(key)} disabled={key === 'goal' && goalsOf(scenario).length === 0}>
@@ -1213,7 +1213,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
               </button>
             ))}
           </div>
-          {!coarse && <div className="r3d-free-hint">Dra: vrid · Högerdra, Shift+dra eller två fingrar: flytta · WASD: åk · Q/E: sväng · Hjul eller nyp: zooma</div>}
+          {!coarse && <div className="r3d-free-hint">Dra: vrid · Högerdra eller Shift+dra: flytta · Spaken eller WASD: åk · Q/E: sväng · Hjul: zooma</div>}
         </div>
       )}
       {score.saves + score.goals > 0 && (
@@ -1236,7 +1236,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         </div>
       )}
 
-      {hud.pct !== null && v && cam !== 'free' && (
+      {hud.pct !== null && v && (cam === 'shooter' || cam === 'goalie') && (
         <div className="r3d-meter" style={{ ['--meter' as string]: v.color }}>
           <div className="r3d-meter-head">
             <span>{hud.shooter ? `Skytt #${hud.shooter} ser` : 'Skytten ser'}</span>
