@@ -70,7 +70,7 @@ const FREE_VIEWS: [FreeView, string][] = [
   ['coach', 'Tränarens plats'],
   ['goal', 'Bakom målet'],
 ]
-const STICK_TRAVEL = 30
+const FREE_UI_IDLE_MS = 2500
 const FREE_PAN_SPAN = 2 * Math.tan(((FREE_FOV / 2) * Math.PI) / 180)
 const DEFAULT_ADJUST: GoalieAdjust = { depth: 1.0, lateral: 0 }
 
@@ -167,6 +167,7 @@ interface Engine {
   free: FreeOrbit | null
   keys: Set<string>
   stick: Vec
+  stickTurns: boolean
   gkShown: { pos: Vec; heading: number } | null
   nv: NetView | null
   nvKey: string
@@ -377,6 +378,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       free: null,
       keys: new Set(),
       stick: { x: 0, y: 0 },
+      stickTurns: false,
       gkShown: null,
       nv: null,
       nvKey: '',
@@ -743,9 +745,10 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       }
       if (mode === 'free') {
         const o = (E.free ??= freeView('top', s, field, E.w / E.h)!)
-        let right = E.stick.x
-        let fwd = E.stick.y
-        let turn = 0
+        let right = E.stickTurns ? 0 : E.stick.x
+        let fwd = E.stickTurns ? 0 : E.stick.y
+        let turn = E.stickTurns ? -E.stick.x : 0
+        if (E.stickTurns && E.stick.y) o.el = Math.min(FREE_EL_MAX, Math.max(FREE_EL_MIN, o.el - E.stick.y * dt * 0.9))
         for (const key of E.keys) {
           const m = FREE_KEYS[key]
           if (!m) continue
@@ -1021,6 +1024,22 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       setTouchHint(false)
     }
   }, [cam, coarse])
+  const [awake, setAwake] = useState(true)
+  const awakeTimer = useRef(0)
+  const wake = () => {
+    setAwake(true)
+    window.clearTimeout(awakeTimer.current)
+    awakeTimer.current = window.setTimeout(() => setAwake(false), FREE_UI_IDLE_MS)
+  }
+  useEffect(() => {
+    if (cam !== 'free') return
+    wake()
+    window.addEventListener('keydown', wake)
+    return () => {
+      window.removeEventListener('keydown', wake)
+      window.clearTimeout(awakeTimer.current)
+    }
+  }, [cam])
   const stickRef = useRef<HTMLDivElement>(null)
   const stickId = useRef<number | null>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
@@ -1038,7 +1057,10 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     }
     setKnob({ x, y })
     const E = engineRef.current
-    if (E) E.stick = { x, y: -y }
+    if (E) {
+      E.stick = { x, y: -y }
+      E.stickTurns = coarse
+    }
   }
   const endStick = () => {
     stickId.current = null
@@ -1065,12 +1087,12 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     return () => c.removeEventListener('wheel', onWheel)
   }, [])
 
-  const drag = useRef<{ x: number; y: number; moved: boolean; id: number; pan: boolean } | null>(null)
+  const drag = useRef<{ x: number; y: number; moved: boolean; id: number; pan: boolean; touch?: boolean } | null>(null)
   const touches = useRef(new Map<number, { x: number; y: number }>())
-  const pinch = useRef<{ d: number; mx: number; my: number } | null>(null)
+  const pinch = useRef<{ d: number; a: number; mx: number; my: number; mode?: 'tilt' | 'turn'; start?: { d: number; a: number; mx: number; my: number } } | null>(null)
   const pinchGap = () => {
     const [a, b] = [...touches.current.values()]
-    return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }
   }
   const onDown = (e: RPointerEvent) => {
     touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -1081,13 +1103,31 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       return
     }
     if (pinch.current) return
-    drag.current = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, pan: e.button === 2 || e.shiftKey }
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, pan: e.button === 2 || e.shiftKey, touch: e.pointerType === 'touch' }
   }
   const onMove = (e: RPointerEvent) => {
     if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     const p = pinch.current
     if (p && touches.current.size >= 2) {
       const g = pinchGap()
+      const E = engineRef.current
+      if (E?.free && useView3d.getState().cam === 'free') {
+        const st = p.start ?? p
+        const turn = (x: number) => Math.atan2(Math.sin(x), Math.cos(x))
+        if (!p.mode) {
+          const dy = g.my - st.my
+          const spread = Math.abs(g.d - st.d) + Math.abs(turn(g.a - st.a)) * g.d * 0.5
+          if (Math.abs(dy) > 18 && Math.abs(dy) > spread * 1.5) p.mode = 'tilt'
+          else if (spread > 14) p.mode = 'turn'
+        }
+        if (p.mode === 'tilt') E.free.el = Math.min(FREE_EL_MAX, Math.max(FREE_EL_MIN, E.free.el + (g.my - p.my) * 0.005))
+        else if (p.mode === 'turn') {
+          if (g.d > 0) zoomBy(p.d / g.d)
+          E.free.az += turn(g.a - p.a)
+        }
+        pinch.current = { ...g, mode: p.mode, start: st }
+        return
+      }
       if (g.d > 0) zoomBy(p.d / g.d)
       panFree(g.mx - p.mx, g.my - p.my)
       pinch.current = g
@@ -1104,7 +1144,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     d.y = e.clientY
     const cam = useView3d.getState().cam
     if (cam === 'free' && E.free) {
-      if (d.pan) panFree(dx, dy)
+      if (d.pan || d.touch) panFree(dx, dy)
       else {
         E.free.az -= dx * 0.006
         E.free.el = Math.min(FREE_EL_MAX, Math.max(FREE_EL_MIN, E.free.el + dy * 0.004))
@@ -1159,7 +1199,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
   })
 
   return (
-    <div className={`board-wrap r3d ${presenting ? 'presenting' : ''}`} ref={wrapRef}>
+    <div className={`board-wrap r3d ${presenting ? 'presenting' : ''}`} ref={wrapRef} onPointerDownCapture={wake} onPointerMoveCapture={wake}>
       {corner}
       <canvas ref={canvasRef} className="r3d-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onContextMenu={(e) => e.preventDefault()} />
 
@@ -1185,12 +1225,12 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         </button>
       </div>
 
-      {cam === 'free' && touchHint && <div className="r3d-touch-hint">1 finger: vrid · 2 fingrar: flytta och zooma · Spaken: åk</div>}
+      {cam === 'free' && touchHint && <div className="r3d-touch-hint">1 finger: flytta · 2 fingrar: zooma och vrid · Spaken: vrid och luta kameran</div>}
       {cam === 'free' && (
         <div
-          className="r3d-stick"
+          className={`r3d-stick ${awake ? '' : 'asleep'}`}
           ref={stickRef}
-          aria-label="Styrspak: håll och dra för att åka"
+          aria-label={coarse ? "Styrspak: håll och dra för att vrida och luta kameran" : "Styrspak: håll och dra för att åka"}
           onPointerDown={(e) => {
             e.stopPropagation()
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -1201,11 +1241,11 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
           onPointerUp={endStick}
           onPointerCancel={endStick}
         >
-          <i style={{ transform: `translate(${knob.x * STICK_TRAVEL}px, ${knob.y * STICK_TRAVEL}px)` }} />
+          <i style={{ transform: `translate(${knob.x * 70}%, ${knob.y * 70}%)` }} />
         </div>
       )}
       {cam === 'free' && (
-        <div className="r3d-free with-stick">
+        <div className={`r3d-free ${awake ? '' : 'asleep'}`}>
           <div className="r3d-free-views" role="group" aria-label="Snabbvyer">
             {FREE_VIEWS.map(([key, label]) => (
               <button key={key} onClick={() => setFreeView(key)} disabled={key === 'goal' && goalsOf(scenario).length === 0}>
