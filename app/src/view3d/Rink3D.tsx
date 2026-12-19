@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type WheelEvent as RWheelEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { SimResult } from '../engine/simulate'
 import { frameAt } from '../engine/frames'
@@ -32,6 +32,7 @@ import { buildCone, buildGoalie, buildPuck, buildSkater, type Figure, type Kit }
 import { buildBall, buildKidGoalie, buildKidPlayer, rollTo } from './kids'
 import { buildFloorballGoal, buildHall, HALL, type Hall } from './hall'
 import { useView3d, type Cam } from './store'
+import { clampTarget, FREE_DIST_MAX, FREE_DIST_MIN, FREE_EL_MAX, FREE_EL_MIN, FREE_FOV, freeView, panBy, type FreeOrbit, type FreeView } from './freeCam'
 import { playGoal, playPost, playSave, playShot } from './sound'
 import { bezier, decide, dekeRoute, goalieRecovery, holeTarget, roomAt, saveChance, SHOOTER_SPEED, type DekeRoute, type Move } from '../engine/duelPlay'
 
@@ -40,6 +41,9 @@ const COACH = '#334155'
 const FREEZE_LEAD = 0.3
 const WINDUP = 0.35
 const POKE_RANGE = 1.8
+const MIN_ZOOM_DIST = 3.5
+const GOAL_CELEBRATION_DELAY = 0.3
+const GOAL_CAMERA_HOLD = 1.2
 const POKE_CHANCE = 0.45
 
 const TEST_SHOT_SPEED = 16
@@ -47,7 +51,27 @@ const AIM_JITTER = 0.08
 const STEP_DEPTH = 0.15
 const STEP_LAT = 0.1
 const MOVES: Record<string, [number, number]> = { ArrowUp: [0.15, 0], ArrowDown: [-0.15, 0], ArrowLeft: [0, -0.1], ArrowRight: [0, 0.1] }
-const CAM_ORDER: Cam[] = ['overview', 'shooter', 'goalie']
+const CAM_ORDER: Cam[] = ['overview', 'shooter', 'goalie', 'free']
+const FREE_KEYS: Record<string, [number, number, number]> = {
+  w: [0, 1, 0],
+  ArrowUp: [0, 1, 0],
+  s: [0, -1, 0],
+  ArrowDown: [0, -1, 0],
+  a: [-1, 0, 0],
+  ArrowLeft: [-1, 0, 0],
+  d: [1, 0, 0],
+  ArrowRight: [1, 0, 0],
+  q: [0, 0, 1],
+  e: [0, 0, -1],
+}
+const FREE_VIEWS: [FreeView, string][] = [
+  ['all', 'Hela övningen'],
+  ['top', 'Ovanifrån'],
+  ['coach', 'Tränarens plats'],
+  ['goal', 'Bakom målet'],
+]
+const STICK_TRAVEL = 30
+const FREE_PAN_SPAN = 2 * Math.tan(((FREE_FOV / 2) * Math.PI) / 180)
 const DEFAULT_ADJUST: GoalieAdjust = { depth: 1.0, lateral: 0 }
 
 interface Level {
@@ -140,6 +164,9 @@ interface Engine {
   pipLook: THREE.Vector3
   ovTarget: THREE.Vector3
   orbit: { az: number; el: number; dist: number }
+  free: FreeOrbit | null
+  keys: Set<string>
+  stick: Vec
   gkShown: { pos: Vec; heading: number } | null
   nv: NetView | null
   nvKey: string
@@ -347,6 +374,9 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       pipLook: new THREE.Vector3(),
       ovTarget: new THREE.Vector3(),
       orbit: { az: 0, el: 0.62, dist: 30 },
+      free: null,
+      keys: new Set(),
+      stick: { x: 0, y: 0 },
       gkShown: null,
       nv: null,
       nvKey: '',
@@ -392,6 +422,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     E.gkShown = null
     E.shot = null
     E.frozenAt = -1
+    E.free = null
     const f = fieldOf(scenario.settings)
     const s = Math.max(f.halfLength, f.halfWidth) + 2
     Object.assign(E.level.sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s })
@@ -414,8 +445,8 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       E.scene.fog = new THREE.Fog('#0b1220', 60, 140)
       E.renderer.toneMappingExposure = 1.05
     }
-    E.orbit.dist = f.layout === 'full' ? 30 : f.layout === 'floorball' ? 19 : f.layout === 'corner' ? 17 : f.layout === 'neutral' ? 20 : 22
-    E.orbit.el = f.layout === 'floorball' ? 0.42 : 0.62
+    E.orbit.dist = f.layout === 'full' ? 21 : f.layout === 'floorball' ? 15 : f.layout === 'corner' ? 11.5 : f.layout === 'neutral' ? 14 : 15
+    E.orbit.el = f.layout === 'floorball' ? 0.5 : 0.78
     useView3d.getState().setAdjust(null)
   }, [scenario])
 
@@ -443,7 +474,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
 
       if (st.playing) showChallenge(false)
       if (st.playing && t > E.lastT) {
-        const challengeMode = v.freeze && v.cam !== 'overview'
+        const challengeMode = v.freeze && (v.cam === 'shooter' || v.cam === 'goalie')
         const shotEv = challengeMode || v.adjust ? sim.events.find((e) => e.kind === 'shot' && e.t !== E.frozenAt && e.t - FREEZE_LEAD > E.lastT && e.t - FREEZE_LEAD <= t) : undefined
         if (shotEv) {
           E.frozenAt = shotEv.t
@@ -455,7 +486,8 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
           return
         }
         for (const ev of sim.events) {
-          if (ev.t <= E.lastT || ev.t > t) continue
+          const at = ev.kind === 'goal' ? ev.t + GOAL_CELEBRATION_DELAY : ev.t
+          if (at <= E.lastT || at > t) continue
           if (ev.kind === 'shot') {
             playShot()
             E.simReact = true
@@ -700,21 +732,48 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
       if (mode === 'shooter' && !shooterFov) mode = 'overview'
       if (mode === 'goalie' && !goalieCam(wantEye, wantLook)) mode = 'overview'
       if (mode === 'overview') {
-        const focus = duel?.puck ?? Object.values(frame.pucks)[0] ?? { x: 0, y: 0 }
-        E.ovTarget.lerp(new THREE.Vector3(focus.x, 0, focus.y), damp(2.5, dt))
+        const holdAfterGoal = sim.events.some((e) => e.kind === 'goal' && e.t <= t && t - e.t < GOAL_CAMERA_HOLD)
+        if (!holdAfterGoal) {
+          const focus = duel?.puck ?? Object.values(frame.pucks)[0] ?? { x: 0, y: 0 }
+          E.ovTarget.lerp(new THREE.Vector3(focus.x, 0, focus.y), damp(2.5, dt))
+        }
         const o = E.orbit
         wantLook.copy(E.ovTarget)
         wantEye.set(E.ovTarget.x + Math.sin(o.az) * Math.cos(o.el) * o.dist, Math.sin(o.el) * o.dist, E.ovTarget.z + Math.cos(o.az) * Math.cos(o.el) * o.dist)
-        if (L.fb) {
-          wantEye.x = THREE.MathUtils.clamp(wantEye.x, HALL.x0 + 0.8, HALL.x1 - 0.8)
-          wantEye.z = THREE.MathUtils.clamp(wantEye.z, HALL.z0 + 0.8, HALL.z1 - 0.8)
-          wantEye.y = Math.min(wantEye.y, HALL.h - 2.8)
-        }
       }
-      const k = damp(mode === 'overview' ? 7 : 5, dt)
+      if (mode === 'free') {
+        const o = (E.free ??= freeView('all', s, field, E.w / E.h)!)
+        let right = E.stick.x
+        let fwd = E.stick.y
+        let turn = 0
+        for (const key of E.keys) {
+          const m = FREE_KEYS[key]
+          if (!m) continue
+          right += m[0]
+          fwd += m[1]
+          turn += m[2]
+        }
+        if (right || fwd) {
+          const step = dt * Math.max(5, o.dist * 0.55)
+          panBy(o, right * step, fwd * step)
+          clampTarget(o, field)
+        }
+        if (turn) o.az += turn * dt * 1.3
+        wantLook.set(o.x, 0, o.y)
+        wantEye.set(o.x + Math.sin(o.az) * Math.cos(o.el) * o.dist, Math.sin(o.el) * o.dist, o.y + Math.cos(o.az) * Math.cos(o.el) * o.dist)
+      } else {
+        E.keys.clear()
+        E.stick = { x: 0, y: 0 }
+      }
+      if (L.fb && (mode === 'overview' || mode === 'free')) {
+        wantEye.x = THREE.MathUtils.clamp(wantEye.x, HALL.x0 + 0.8, HALL.x1 - 0.8)
+        wantEye.z = THREE.MathUtils.clamp(wantEye.z, HALL.z0 + 0.8, HALL.z1 - 0.8)
+        wantEye.y = Math.min(wantEye.y, HALL.h - 2.8)
+      }
+      const k = damp(mode === 'free' ? 10 : mode === 'overview' ? 7 : 5, dt)
       E.eye.lerp(wantEye, k)
       E.look.lerp(wantLook, k)
-      E.puckScale = mode === 'overview' ? THREE.MathUtils.clamp(E.eye.distanceTo(E.look) / (L.fb ? 18 : 14), 1, L.fb ? 1.7 : 2.2) : 1
+      E.puckScale = mode === 'overview' || mode === 'free' ? THREE.MathUtils.clamp(E.eye.distanceTo(E.look) / (L.fb ? 18 : 14), 1, L.fb ? 1.7 : 2.2) : 1
       L.shotPuck.scale.setScalar(E.puckScale)
       L.hall?.update(dt, focus, t)
       E.cam.position.copy(E.eye)
@@ -900,8 +959,11 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         e.preventDefault()
         e.stopImmediatePropagation()
       }
-      const cams: Record<string, Cam> = { '1': 'overview', '2': 'shooter', '3': 'goalie' }
-      if (cams[key]) {
+      const cams: Record<string, Cam> = { '1': 'overview', '2': 'shooter', '3': 'goalie', '4': 'free' }
+      if (v.cam === 'free' && FREE_KEYS[key] && !el.closest('button')) {
+        stop()
+        engineRef.current?.keys.add(key)
+      } else if (cams[key]) {
         stop()
         v.setCam(cams[key])
       } else if (key === 'a' || key === 'd') {
@@ -919,16 +981,118 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         v.setAdjust(null)
       }
     }
+    const onKeyUp = (e: KeyboardEvent) => {
+      engineRef.current?.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)
+    }
+    const onBlur = () => engineRef.current?.keys.clear()
     window.addEventListener('keydown', onKey, { capture: true })
-    return () => window.removeEventListener('keydown', onKey, { capture: true })
+    window.addEventListener('keyup', onKeyUp, { capture: true })
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKey, { capture: true })
+      window.removeEventListener('keyup', onKeyUp, { capture: true })
+      window.removeEventListener('blur', onBlur)
+    }
   }, [])
 
-  const drag = useRef<{ x: number; y: number; moved: boolean; id: number } | null>(null)
+  const zoomBy = (f: number) => {
+    const E = engineRef.current
+    const cam = useView3d.getState().cam
+    if (!E) return
+    if (cam === 'free' && E.free) E.free.dist = Math.min(FREE_DIST_MAX, Math.max(FREE_DIST_MIN, E.free.dist * f))
+    else if (cam === 'overview') E.orbit.dist = Math.min(70, Math.max(MIN_ZOOM_DIST, E.orbit.dist * f))
+  }
+  const panFree = (dx: number, dy: number) => {
+    const E = engineRef.current
+    const o = E?.free
+    if (!E || !o || useView3d.getState().cam !== 'free') return
+    const m = (o.dist * FREE_PAN_SPAN) / E.h
+    panBy(o, -dx * m, (dy * m) / Math.max(0.35, Math.sin(o.el)))
+    clampTarget(o, fieldOf(useEditor.getState().scenario.settings))
+  }
+  const coarse = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches)[0]
+  const [touchHint, setTouchHint] = useState(false)
+  useEffect(() => {
+    if (cam !== 'free' || !coarse) return
+    setTouchHint(true)
+    const id = window.setTimeout(() => setTouchHint(false), 5000)
+    return () => {
+      window.clearTimeout(id)
+      setTouchHint(false)
+    }
+  }, [cam, coarse])
+  const stickRef = useRef<HTMLDivElement>(null)
+  const stickId = useRef<number | null>(null)
+  const [knob, setKnob] = useState({ x: 0, y: 0 })
+  const moveStick = (e: RPointerEvent) => {
+    const el = stickRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const R = r.width / 2
+    let x = (e.clientX - r.left - R) / R
+    let y = (e.clientY - r.top - R) / R
+    const m = Math.hypot(x, y)
+    if (m > 1) {
+      x /= m
+      y /= m
+    }
+    setKnob({ x, y })
+    const E = engineRef.current
+    if (E) E.stick = { x, y: -y }
+  }
+  const endStick = () => {
+    stickId.current = null
+    setKnob({ x: 0, y: 0 })
+    const E = engineRef.current
+    if (E) E.stick = { x: 0, y: 0 }
+  }
+  const setFreeView = (view: FreeView) => {
+    const E = engineRef.current
+    if (!E) return
+    const o = freeView(view, scenario, fieldOf(scenario.settings), E.w / E.h)
+    if (o) E.free = o
+  }
+  const zoomRef = useRef(zoomBy)
+  zoomRef.current = zoomBy
+  useEffect(() => {
+    const c = canvasRef.current
+    if (!c) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      zoomRef.current(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.001)))
+    }
+    c.addEventListener('wheel', onWheel, { passive: false })
+    return () => c.removeEventListener('wheel', onWheel)
+  }, [])
+
+  const drag = useRef<{ x: number; y: number; moved: boolean; id: number; pan: boolean } | null>(null)
+  const touches = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ d: number; mx: number; my: number } | null>(null)
+  const pinchGap = () => {
+    const [a, b] = [...touches.current.values()]
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }
+  }
   const onDown = (e: RPointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     ;(e.target as Element).setPointerCapture?.(e.pointerId)
+    if (touches.current.size === 2) {
+      pinch.current = pinchGap()
+      drag.current = null
+      return
+    }
+    if (pinch.current) return
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, pan: e.button === 2 || e.shiftKey }
   }
   const onMove = (e: RPointerEvent) => {
+    if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const p = pinch.current
+    if (p && touches.current.size >= 2) {
+      const g = pinchGap()
+      if (g.d > 0) zoomBy(p.d / g.d)
+      panFree(g.mx - p.mx, g.my - p.my)
+      pinch.current = g
+      return
+    }
     const d = drag.current
     const E = engineRef.current
     if (!d || !E || d.id !== e.pointerId) return
@@ -938,23 +1102,36 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     d.moved = true
     d.x = e.clientX
     d.y = e.clientY
-    if (useView3d.getState().cam === 'overview') {
+    const cam = useView3d.getState().cam
+    if (cam === 'free' && E.free) {
+      if (d.pan) panFree(dx, dy)
+      else {
+        E.free.az -= dx * 0.006
+        E.free.el = Math.min(FREE_EL_MAX, Math.max(FREE_EL_MIN, E.free.el + dy * 0.004))
+      }
+    } else if (cam === 'overview') {
       E.orbit.az -= dx * 0.006
       E.orbit.el = Math.min(1.45, Math.max(0.12, E.orbit.el + dy * 0.004))
     }
   }
-  const onUp = () => {
+  const onCancel = (e: RPointerEvent) => {
+    touches.current.delete(e.pointerId)
+    if (touches.current.size === 0) pinch.current = null
+    drag.current = null
+  }
+  const onUp = (e: RPointerEvent) => {
+    touches.current.delete(e.pointerId)
+    if (pinch.current) {
+      if (touches.current.size === 0) pinch.current = null
+      drag.current = null
+      return
+    }
     const d = drag.current
     drag.current = null
-    if (!d || d.moved) return
+    if (!d || d.moved || d.pan) return
     const st = useEditor.getState()
     if (st.presenting && st.idle && st.playing) return
     st.togglePlay(simRef.current.duration)
-  }
-  const onWheel = (e: RWheelEvent) => {
-    const E = engineRef.current
-    if (!E || useView3d.getState().cam !== 'overview') return
-    E.orbit.dist = Math.min(70, Math.max(6, E.orbit.dist * Math.exp(e.deltaY * 0.001)))
   }
 
   const setCam = useView3d((s) => s.setCam)
@@ -984,7 +1161,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
   return (
     <div className={`board-wrap r3d ${presenting ? 'presenting' : ''}`} ref={wrapRef}>
       {corner}
-      <canvas ref={canvasRef} className="r3d-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} onWheel={onWheel} />
+      <canvas ref={canvasRef} className="r3d-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onContextMenu={(e) => e.preventDefault()} />
 
       <div className="r3d-cams" role="group" aria-label="Kamera">
         {(
@@ -992,6 +1169,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
             ['overview', '🎥', 'Översikt', '1'],
             ['shooter', '🏒', 'Skytten', '2'],
             ['goalie', '🥅', 'Målvakten', '3'],
+            ['free', '🧭', 'Fri', '4'],
           ] as const
         ).map(([key, icon, label, k]) => (
           <button key={key} className={cam === key ? 'on' : ''} onClick={() => setCam(key)} title={`${label} (${k}). Byt vy med A och D.`}>
@@ -1007,6 +1185,37 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         </button>
       </div>
 
+      {cam === 'free' && touchHint && <div className="r3d-touch-hint">1 finger: vrid · 2 fingrar: flytta och zooma · Spaken: åk</div>}
+      {cam === 'free' && coarse && (
+        <div
+          className="r3d-stick"
+          ref={stickRef}
+          aria-label="Styrspak: håll och dra för att åka"
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            e.currentTarget.setPointerCapture(e.pointerId)
+            stickId.current = e.pointerId
+            moveStick(e)
+          }}
+          onPointerMove={(e) => stickId.current === e.pointerId && moveStick(e)}
+          onPointerUp={endStick}
+          onPointerCancel={endStick}
+        >
+          <i style={{ transform: `translate(${knob.x * STICK_TRAVEL}px, ${knob.y * STICK_TRAVEL}px)` }} />
+        </div>
+      )}
+      {cam === 'free' && (
+        <div className={`r3d-free ${coarse ? 'touch' : ''}`}>
+          <div className="r3d-free-views" role="group" aria-label="Snabbvyer">
+            {FREE_VIEWS.map(([key, label]) => (
+              <button key={key} onClick={() => setFreeView(key)} disabled={key === 'goal' && goalsOf(scenario).length === 0}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {!coarse && <div className="r3d-free-hint">Dra: vrid · Högerdra, Shift+dra eller två fingrar: flytta · WASD: åk · Q/E: sväng · Hjul eller nyp: zooma</div>}
+        </div>
+      )}
       {score.saves + score.goals > 0 && (
         <button className="r3d-score" onClick={resetScore} title="Nollställ">
           <span>🧤 {score.saves}</span>
@@ -1027,7 +1236,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
         </div>
       )}
 
-      {hud.pct !== null && v && (
+      {hud.pct !== null && v && cam !== 'free' && (
         <div className="r3d-meter" style={{ ['--meter' as string]: v.color }}>
           <div className="r3d-meter-head">
             <span>{hud.shooter ? `Skytt #${hud.shooter} ser` : 'Skytten ser'}</span>
@@ -1045,7 +1254,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
           </button>
         </div>
       )}
-      {hud.pct === null && hud.cam !== 'overview' && (
+      {hud.pct === null && (hud.cam === 'shooter' || hud.cam === 'goalie') && (
         <div className="r3d-meter muted">{hud.duel ? `Ingen skottchans just nu – spela upp eller spola till när någon har ${words.puck}.` : `Ingen har ${words.puck} just nu.`}</div>
       )}
 

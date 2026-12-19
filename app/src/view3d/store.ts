@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { GoalieAdjust } from '../engine/netView'
 import { setMuted } from './sound'
 
-export type Cam = 'overview' | 'shooter' | 'goalie'
+export type Cam = 'overview' | 'shooter' | 'goalie' | 'free'
 
 const MUTE_KEY = 'hockey-vision.3d-muted'
 
