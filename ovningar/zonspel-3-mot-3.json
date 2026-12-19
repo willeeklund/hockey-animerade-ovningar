@@ -1,0 +1,137 @@
+{
+  "id": "zonspel-3-mot-3",
+  "name": "Zonspel 3 mot 3 med målvakt",
+  "updatedAt": "2026-12-19T12:00:00.000Z",
+  "players": [
+    {
+      "id": "h1",
+      "team": "home",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": -2.0,
+        "y": -1.0
+      },
+      "heading": 0
+    },
+    {
+      "id": "h2",
+      "team": "home",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": -5.5,
+        "y": -5.0
+      },
+      "heading": 0
+    },
+    {
+      "id": "h3",
+      "team": "home",
+      "role": "D",
+      "label": "3",
+      "pos": {
+        "x": -7.5,
+        "y": 3.5
+      },
+      "heading": 0
+    },
+    {
+      "id": "a1",
+      "team": "away",
+      "role": "F",
+      "label": "1",
+      "pos": {
+        "x": 2.0,
+        "y": 1.0
+      },
+      "heading": 3.142
+    },
+    {
+      "id": "a2",
+      "team": "away",
+      "role": "F",
+      "label": "2",
+      "pos": {
+        "x": 5.5,
+        "y": 4.5
+      },
+      "heading": 3.142
+    },
+    {
+      "id": "a3",
+      "team": "away",
+      "role": "D",
+      "label": "3",
+      "pos": {
+        "x": 7.5,
+        "y": -3.5
+      },
+      "heading": 3.142
+    },
+    {
+      "id": "hg",
+      "team": "home",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": -9.9,
+        "y": 0.25
+      },
+      "heading": 0
+    },
+    {
+      "id": "ag",
+      "team": "away",
+      "role": "G",
+      "label": "G",
+      "pos": {
+        "x": 9.9,
+        "y": 0.25
+      },
+      "heading": 3.142
+    }
+  ],
+  "pucks": [
+    {
+      "id": "k1",
+      "pos": {
+        "x": 0.0,
+        "y": 0.25
+      }
+    }
+  ],
+  "cones": [],
+  "goals": [
+    {
+      "id": "mal-v",
+      "pos": {
+        "x": -10.5,
+        "y": 0.25
+      },
+      "angle": 0
+    },
+    {
+      "id": "mal-h",
+      "pos": {
+        "x": 10.5,
+        "y": 0.25
+      },
+      "angle": 3.1416
+    }
+  ],
+  "actions": [],
+  "settings": {
+    "durationSec": 25,
+    "seed": 1,
+    "autonomous": true,
+    "homeAttacks": "right",
+    "layout": "zone",
+    "offside": false,
+    "colors": {
+      "home": "blue",
+      "away": "black"
+    }
+  },
+  "notes": "Hela zonen, tvärs över isen: vanligt spel 3 mot 3 med en målvakt i varje mål. Målen står vid tekningsprickarnas höjd mot varandra, med blålinjen som ena långsidan och sargen bakom målet som den andra.\n\nRegler:\n- Tränaren släpper pucken i mitten. Båda lagen anfaller och försvarar, som en vanlig match.\n- Spela 45–60 sekunders byten. Nästa trio står vid blålinjen och hoppar in när tränaren blåser.\n- Går pucken utanför ytan eller blir det mål lägger tränaren in en ny puck från blålinjen.\n\nSyfte: använda det vi tränar i övningarna i matchlikt spel. Hitta den fria spelaren och kom i fart till en öppen yta.\n\nFokus för 10-åringar:\n- Huvudet uppe med pucken, se både medspelare och målvakt.\n- Spelaren utan puck: rör dig till en fri yta, gärna på bortre stolpen, och var spelbar.\n- Försvara mellan motståndaren och eget mål, klubban på isen.\n- Byt snabbt från försvar till anfall när pucken vinns."
+}
