@@ -4,7 +4,6 @@ import type { SimResult } from '../engine/simulate'
 import { frameAt } from '../engine/frames'
 import {
   adjustOf,
-  CELL_BLOCKED,
   CELL_OPEN,
   CELL_TIGHT,
   clampAdjust,
@@ -32,7 +31,7 @@ import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupR
 import { useView3d, type Cam } from './store'
 import { clampTarget, FREE_DIST_MAX, FREE_DIST_MIN, FREE_EL_MAX, FREE_EL_MIN, FREE_FOV, freeView, panBy, type FreeOrbit, type FreeView } from './freeCam'
 import { playGoal, playPost, playSave, playShot } from './sound'
-import { bezier, decide, dekeRoute, goalieRecovery, holeTarget, roomAt, saveChance, SHOOTER_SPEED, type DekeRoute, type Move } from '../engine/duelPlay'
+import { bezier, decide, dekeRoute, goalieRecovery, holeTarget, SHOOTER_SPEED, shotResult, type DekeRoute, type Move, type ShotResult } from '../engine/duelPlay'
 
 const FREEZE_LEAD = 0.3
 const WINDUP = 0.35
@@ -69,8 +68,6 @@ const FREE_VIEWS: [FreeView, string][] = [
 const FREE_UI_IDLE_MS = 2500
 const FREE_PAN_SPAN = 2 * Math.tan(((FREE_FOV / 2) * Math.PI) / 180)
 const DEFAULT_ADJUST: GoalieAdjust = { depth: 1.0, lateral: 0 }
-
-type ShotResult = 'goal' | 'save' | 'post' | 'miss'
 
 interface PlayOut {
   start: number
@@ -763,16 +760,7 @@ export default function Rink3D({ sim, corner }: { sim: SimResult; corner?: React
     const half = RINK.goalHalfWidth
     const lat = THREE.MathUtils.clamp(base.lat + gauss(), -half - 0.1, half + 0.1)
     const z = THREE.MathUtils.clamp(base.z + gauss(), 0.03, GOAL_HEIGHT + 0.1)
-    const i = Math.floor(((lat + half) / (2 * half)) * NET_COLS)
-    const j = Math.floor((z / GOAL_HEIGHT) * NET_ROWS)
-    const inside = i >= 0 && i < NET_COLS && j >= 0 && j < NET_ROWS
-    const nearFrame = Math.abs(Math.abs(lat) - half) < 0.05 || Math.abs(z - GOAL_HEIGHT) < 0.05
-    const cell = inside ? nv.cells[j * NET_COLS + i] : -1
-    let result: ShotResult = !inside ? (nearFrame ? 'post' : 'miss') : cell === CELL_BLOCKED || (cell === CELL_TIGHT && Math.random() < 0.5) ? 'save' : 'goal'
-    if (result === 'goal' && gkAt) {
-      const far = Math.hypot(shotFrom.x - duel.goal.pos.x, shotFrom.y - duel.goal.pos.y)
-      if (Math.random() < saveChance(far, roomAt(nv, i, j))) result = 'save'
-    }
+    let result = shotResult(duel.goal, shotFrom, gkAt ? { pos: gkAt, heading: Math.atan2(shotFrom.y - gkAt.y, shotFrom.x - gkAt.x), scale: 1, boxes } : undefined, lat, z, Math.random)
     if (poke) result = 'save'
     const a = goalAcross(duel.goal)
     const n = goalNormal(duel.goal)

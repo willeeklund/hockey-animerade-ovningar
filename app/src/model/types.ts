@@ -50,7 +50,7 @@ export interface Divider {
 }
 
 export type Action =
-  | { id: string; kind: 'skate'; playerId: string; path: Vec[]; speed: SpeedKey; backward?: boolean }
+  | { id: string; kind: 'skate'; playerId: string; path: Vec[]; speed: SpeedKey; backward?: boolean; contested?: boolean }
   | { id: string; kind: 'pass'; playerId: string; toPlayerId: string; lift?: boolean }
   | { id: string; kind: 'shoot'; playerId: string; goal: Side; goalId?: string; aim?: number }
   | { id: string; kind: 'wait'; playerId: string; seconds: number; untilPuck?: boolean }

@@ -234,3 +234,25 @@ button.big {
   background: #fde047;
   color: #0b1220;
 }
+
+.skate {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  min-height: 72px;
+  padding: 0 28px;
+  background: #fde047;
+  color: #0b1220;
+  font-size: 24px;
+}
+
+.outcome {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 72px;
+  font-weight: 900;
+  text-shadow: 0 4px 0 #0b1220;
+  pointer-events: none;
+}

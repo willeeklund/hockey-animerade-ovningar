@@ -1,6 +1,6 @@
 import { goalAcross, goalNormal, RINK } from '../model/rink'
 import type { Goal, Vec } from '../model/types'
-import { angleLine, CELL_BLOCKED, cellTarget, depthFromGoal, GOAL_HEIGHT, NET_COLS, NET_ROWS, netView, placeGoalie, type GoaliePose, type NetView } from './netView'
+import { angleLine, CELL_BLOCKED, CELL_TIGHT, cellTarget, depthFromGoal, GOAL_HEIGHT, NET_COLS, NET_ROWS, netView, placeGoalie, type GoaliePose, type NetView } from './netView'
 
 const CELL_W = (2 * RINK.goalHalfWidth) / NET_COLS
 const CELL_H = GOAL_HEIGHT / NET_ROWS
@@ -127,4 +127,17 @@ export function saveChance(distance: number, room: number) {
   const smooth = k * k * (3 - 2 * k)
   const long = distance > 12 ? 0.9 : 0
   return Math.max(long, 0.04 + 0.91 * smooth)
+}
+
+export type ShotResult = 'goal' | 'save' | 'post' | 'miss'
+
+export function shotResult(goal: Goal, from: Vec, goalie: GoaliePose | undefined, lat: number, z: number, rng: () => number): ShotResult {
+  const half = RINK.goalHalfWidth
+  const i = Math.floor(((lat + half) / (2 * half)) * NET_COLS)
+  const j = Math.floor((z / GOAL_HEIGHT) * NET_ROWS)
+  if (i < 0 || i >= NET_COLS || j < 0 || j >= NET_ROWS) return Math.abs(Math.abs(lat) - half) < 0.05 || Math.abs(z - GOAL_HEIGHT) < 0.05 ? 'post' : 'miss'
+  const nv = netView(goal, from, goalie)
+  const cell = nv.cells[j * NET_COLS + i]
+  if (cell === CELL_BLOCKED || (cell === CELL_TIGHT && rng() < 0.5)) return 'save'
+  return goalie && rng() < saveChance(Math.hypot(from.x - goal.pos.x, from.y - goal.pos.y), roomAt(nv, i, j)) ? 'save' : 'goal'
 }

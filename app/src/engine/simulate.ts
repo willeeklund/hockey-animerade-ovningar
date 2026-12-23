@@ -521,6 +521,11 @@ function knockAway(w: World, p: PlayerRt, victim: PlayerRt, puck: PuckRt, from?:
   if (victim.actions[victim.idx]?.kind === 'skate' && victim.idx < victim.actions.length - 1) advance(w, victim)
 }
 
+const contested = (p: PlayerRt) => {
+  const a = p.actions[p.idx]
+  return a?.kind === 'skate' && !!a.contested
+}
+
 function canPoke(w: World, p: PlayerRt) {
   const a = p.actions[p.idx]
   if (a?.kind === 'mark' || a?.kind === 'play') return true
@@ -531,7 +536,7 @@ function pokeChecks(w: World) {
   for (const puck of w.pucks) {
     const carrier = playerById(w, puck.carrierId)
     if (!carrier || carrier.role === 'G' || carrier.role === 'C' || carrier.support || w.t - carrier.holdSince < 0.4) continue
-    if (carrier.idx < carrier.actions.length && !playing(carrier)) continue
+    if (carrier.idx < carrier.actions.length && !playing(carrier) && !contested(carrier)) continue
     for (const o of w.players) {
       if (o.team === carrier.team || o.role === 'G' || o.role === 'C' || o.support || puckCarriedBy(w, o.id) || !canPoke(w, o)) continue
       if (w.t - o.lastPoke < POKE_INTERVAL) continue

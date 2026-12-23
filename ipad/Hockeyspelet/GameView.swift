@@ -6,6 +6,7 @@ struct GameView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
+        UIApplication.shared.isIdleTimerDisabled = true
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundleFiles(), forURLScheme: BundleFiles.scheme)
         config.mediaTypesRequiringUserActionForPlayback = []
