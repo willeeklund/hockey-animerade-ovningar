@@ -51,6 +51,7 @@ export const TEAM_COLORS: Record<TeamColor, { label: string; fill: string; ink: 
   green: { label: 'Grön', fill: '#15803d', ink: '#fff' },
   black: { label: 'Svart', fill: '#111827', ink: '#fff' },
   yellow: { label: 'Gul', fill: '#eab308', ink: '#111' },
+  white: { label: 'Vit', fill: '#f8fafc', ink: '#111' },
 }
 
 export const DEFAULT_TEAM_COLOR: Record<Team, TeamColor> = { home: 'red', away: 'blue' }

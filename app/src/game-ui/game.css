@@ -1,0 +1,236 @@
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0b1220;
+  color: #fff;
+  font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+}
+
+.game,
+.game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.scoreboard {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgb(8 14 28 / 0.86);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.team {
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.picker {
+  display: grid;
+  gap: 16px;
+}
+
+.picker h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.clubs {
+  display: flex;
+  gap: 12px;
+}
+
+.club {
+  min-width: 132px;
+  min-height: 64px;
+  border: 3px solid rgb(255 255 255 / 0.2);
+  font-size: 20px;
+}
+
+.club[aria-pressed='true'] {
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px #fde047;
+}
+
+.clock {
+  min-width: 72px;
+  text-align: center;
+  color: #fde047;
+  font-weight: 700;
+}
+
+button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #24324d;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+button.on {
+  background: #fde047;
+  color: #0b1220;
+}
+
+button.big {
+  min-height: 72px;
+  padding: 0 36px;
+  background: #fde047;
+  color: #0b1220;
+  font-size: 28px;
+}
+
+.tools {
+  position: absolute;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fps {
+  min-width: 120px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgb(8 14 28 / 0.86);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  position: absolute;
+  right: 16px;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgb(8 14 28 / 0.86);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.goal {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fde047;
+  font-size: 120px;
+  font-weight: 900;
+  text-shadow: 0 6px 0 #d62828;
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: translateX(-50%) scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal {
+    animation: none;
+  }
+}
+
+.panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 32px 44px;
+  border-radius: 24px;
+  background: rgb(8 14 28 / 0.92);
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: 44px;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel th,
+.panel td {
+  padding: 6px 14px;
+  text-align: left;
+  font-size: 22px;
+}
+
+.prompt {
+  position: absolute;
+  top: calc(84px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: 14px;
+  background: #fde047;
+  color: #0b1220;
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.offscreen {
+  position: absolute;
+  top: 45%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.offscreen.left {
+  left: calc(16px + env(safe-area-inset-left));
+}
+
+.offscreen.right {
+  right: calc(16px + env(safe-area-inset-right));
+}
+
+.offscreen button {
+  min-height: 60px;
+  background: #fde047;
+  color: #0b1220;
+}

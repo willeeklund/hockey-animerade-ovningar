@@ -5,7 +5,7 @@ export type Role = 'F' | 'D' | 'G' | 'C'
 export type Side = 'left' | 'right'
 export type SpeedKey = 'slow' | 'normal' | 'fast'
 export type Layout = 'full' | 'zone' | 'floorball' | 'corner' | 'neutral'
-export type TeamColor = 'red' | 'blue' | 'green' | 'black' | 'yellow'
+export type TeamColor = 'red' | 'blue' | 'green' | 'black' | 'yellow' | 'white'
 
 export interface Player {
   id: string

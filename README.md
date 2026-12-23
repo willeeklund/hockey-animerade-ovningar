@@ -142,6 +142,17 @@ Alla kommandon körs i mappen `app/`.
 
 Kör gärna `npm run lint`, `npm test` och `npm run build` innan du pushar. Det är samma steg som körs i GitHub Actions.
 
+## Hockeyspelet på iPad
+
+Spelet finns på `/spel/` i webbläsaren och som iPad-app i `ipad/`. Så installeras appen:
+
+1. Anslut iPaden med kabel och kör `make ipad`. Spelet byggs och Xcode öppnas.
+2. Lägg till ditt Apple-ID under Xcode → Settings → Accounts. Välj sedan ditt team under Signing & Capabilities.
+3. Välj iPaden som mål och tryck på ▶.
+4. Slå på Utvecklarläge på iPaden om den ber om det, och godkänn utvecklaren under Inställningar → Allmänt → VPN och enhetshantering.
+
+Med ett gratis Apple-ID behöver appen installeras om var sjunde dag.
+
 ## Publicering på GitHub Pages
 
 Appen byggs och publiceras automatiskt på GitHub Pages vid varje push till `main`. Arbetsflödet finns i [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) och gör följande:
@@ -172,6 +183,7 @@ Mer bakgrund finns i:
 - [SPEC.md](SPEC.md): kravspecifikation
 - [PLAN.md](PLAN.md): arkitektur och faser
 - [PROGRESS.md](PROGRESS.md): status och nästa steg
+- [SPELPLAN.md](SPELPLAN.md): plan för hockeyspelet på iPad
 
 ## Teknik
 
