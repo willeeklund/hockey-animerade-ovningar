@@ -410,7 +410,7 @@ function PlayerCard({ profile, level, speak, onSpeak, onChange, onSwitch }: { pr
 
 function Profiles({ profiles, onPick, onNew }: { profiles: Profile[]; onPick: (id: string) => void; onNew: (name: string, number: number) => void }) {
   const [name, setName] = useState('')
-  const [number, setNumber] = useState(10)
+  const [number, setNumber] = useState('10')
   return (
     <main className="page center">
       <h1>Vem spelar?</h1>
@@ -427,7 +427,7 @@ function Profiles({ profiles, onPick, onNew }: { profiles: Profile[]; onPick: (i
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (name.trim()) onNew(name.trim(), number)
+          if (name.trim() && Number(number)) onNew(name.trim(), Number(number))
         }}
       >
         <h2>Ny spelare</h2>
@@ -437,9 +437,9 @@ function Profiles({ profiles, onPick, onNew }: { profiles: Profile[]; onPick: (i
         </label>
         <label>
           Tröjnummer
-          <input type="number" inputMode="numeric" min={1} max={99} value={number} onChange={(e) => setNumber(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} />
+          <input inputMode="numeric" maxLength={2} autoComplete="off" value={number} onFocus={(e) => e.target.select()} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ''))} />
         </label>
-        <button className="big" type="submit" disabled={!name.trim()}>
+        <button className="big" type="submit" disabled={!name.trim() || !Number(number)}>
           Börja spela
         </button>
       </form>
