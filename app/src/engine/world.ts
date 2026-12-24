@@ -63,6 +63,7 @@ export interface Boost {
 
 export interface World {
   boost?: Partial<Record<Team, Boost>>
+  cover?: Partial<Record<Team, boolean>>
   t: number
   players: PlayerRt[]
   roster: PlayerRt[]

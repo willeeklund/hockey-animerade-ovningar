@@ -14,7 +14,7 @@ const SECONDS_BETWEEN = 2.5
 const SECONDS_BETWEEN_NEAR = 1
 const NEAR_GOAL = 16
 const MIN_DEPTH = 1.5
-const SHOT_SPOT = { depth: 7.5, lateral: 3 }
+const SHOT_SPOT = { depth: 5.5, lateral: 2.5 }
 export const AIM_JITTER = 0.09
 const BLOCK_RADIUS = 0.35
 const OUTCOME_SECONDS = 1.3
@@ -23,7 +23,10 @@ const DEFEND_EVERY = 1.6
 const GOALIE_EVERY = 1.1
 const GOALIE_HOLD = 1.2
 const START_SPEED = 3.5
-const COAST_LIMIT = 17
+const COAST_ROOM = 9
+const SEAL = { from: 48, full: 63, most: 0.85, side: 0.25 }
+const SLOT = { depth: 7, width: 9 }
+const ROUND = { from: 4.5, wide: 1.6, to: 3.5, behind: 1.9, spot: { depth: 1.3, lateral: 3 } }
 
 export type Control = 'attack' | 'defend' | 'goalie'
 
@@ -34,6 +37,8 @@ export interface Rules {
   save: number
   think: number | null
   suddenDeath: boolean
+  iceOnly?: boolean
+  looseRivals?: boolean
 }
 
 export const PLAIN_RULES: Rules = { seconds: MATCH_SECONDS, control: 'attack', boost: {}, save: 0, think: null, suddenDeath: false }
@@ -96,6 +101,7 @@ const bodies = (w: World) => new Map<string, Body>([...w.roster.map((p) => [p.id
 function faceOff(m: LiveMatch) {
   m.world = createWorld({ ...m.scenario, settings: { ...m.scenario.settings, autonomous: true, seed: m.seed++ } })
   m.world.boost = m.rules.boost
+  m.world.cover = { home: true, away: !m.rules.looseRivals }
   m.prev = bodies(m.world)
   Object.assign(m, { chosenAt: -SECONDS_BETWEEN, passedTo: null, arrived: null, aim: null, flight: null, outcome: null })
 }
@@ -111,7 +117,7 @@ export function startSituation(m: LiveMatch, scenario: Scenario, seed: number) {
   faceOff(m)
   for (const p of m.world.roster) {
     p.holdSince = m.rules.control === 'attack' ? -1 : 0
-    if (p.role !== 'G' && Math.abs(p.pos.x) < COAST_LIMIT) p.vel = fromAngle(p.heading, START_SPEED)
+    if (p.role !== 'G' && Math.abs(p.pos.x) < m.world.field.goalLineX - COAST_ROOM) p.vel = fromAngle(p.heading, START_SPEED)
   }
 }
 
@@ -143,7 +149,7 @@ const myCarrier = (w: World) => {
 
 function inShotRange(m: LiveMatch, p: PlayerRt) {
   const goal = attackedGoal(m)
-  return dist(p.pos, goal.pos) < NEAR_GOAL && depthOf(goal, p.pos) > MIN_DEPTH
+  return dist(p.pos, goal.pos) < Math.min(NEAR_GOAL, m.world.field.halfLength) && depthOf(goal, p.pos) > MIN_DEPTH
 }
 
 function faceGoalOnPass(m: LiveMatch, events: SimEvent[]) {
@@ -169,6 +175,17 @@ function findChoice(m: LiveMatch): PendingChoice | null {
 }
 
 export const MY_DEFENDER = 'h1'
+const RUSH = 6
+
+export function loneBackMate(m: LiveMatch, meId: string) {
+  const w = m.world
+  const goal = attackedGoal(m, 'away')
+  const carrier = playerById(w, w.pucks[0].carrierId)
+  if (m.rules.control !== 'defend' || carrier?.team !== 'away') return null
+  const from = (p: PlayerRt) => dist(p.pos, goal.pos)
+  if (w.players.some((p) => p.team === 'home' && p.role !== 'G' && p.id !== meId && from(p) < from(carrier))) return null
+  return w.players.filter((p) => p.team === 'away' && p.role !== 'G' && p.id !== carrier.id && from(p) < from(carrier) + RUSH && depthOf(goal, p.pos) > 0).sort((a, b) => from(a) - from(b))[0] ?? null
+}
 
 function findStop(m: LiveMatch): PendingChoice | null {
   const w = m.world
@@ -203,6 +220,35 @@ export function shotSpot(m: LiveMatch): Vec | null {
   return add(goalPoint(goal, side), mul(goalNormal(goal), SHOT_SPOT.depth))
 }
 
+const latOf = (g: Goal, p: Vec) => dot(sub(p, g.pos), goalAcross(g))
+const fromGoal = (g: Goal, depth: number, lat: number) => add(goalPoint(g, lat), mul(goalNormal(g), depth))
+
+export function roundsGoal(m: LiveMatch, from: Vec, to: Vec) {
+  const goal = attackedGoal(m)
+  const lat = latOf(goal, from)
+  return depthOf(goal, from) < ROUND.from && depthOf(goal, to) < ROUND.to && Math.abs(lat) > ROUND.wide && latOf(goal, to) * lat < 0
+}
+
+export function roundSpot(m: LiveMatch): Vec | null {
+  const p = playerById(m.world, m.choice?.playerId ?? null)
+  if (!p || m.rules.control !== 'attack') return null
+  const goal = attackedGoal(m)
+  const to = fromGoal(goal, ROUND.spot.depth, -Math.sign(latOf(goal, p.pos)) * ROUND.spot.lateral)
+  return roundsGoal(m, p.pos, to) ? to : null
+}
+
+export const slotOf = (m: LiveMatch, team: Team = 'home') => {
+  const goal = attackedGoal(m, team)
+  return { center: fromGoal(goal, SLOT.depth / 2, 0), depth: SLOT.depth, width: SLOT.width }
+}
+
+function skatePath(m: LiveMatch, from: Vec, to: Vec): Vec[] {
+  if (m.rules.control !== 'attack' || !roundsGoal(m, from, to)) return [{ ...from }, to]
+  const goal = attackedGoal(m)
+  const side = Math.sign(latOf(goal, from))
+  return [{ ...from }, fromGoal(goal, 0, side * 2.4), fromGoal(goal, -ROUND.behind, side), fromGoal(goal, -ROUND.behind, -side), fromGoal(goal, 0, -side * 2.4), to]
+}
+
 export function choose(m: LiveMatch, c: Choice) {
   const w = m.world
   const p = playerById(w, m.choice?.playerId ?? null)
@@ -215,7 +261,7 @@ export function choose(m: LiveMatch, c: Choice) {
     m.aim = { playerId: p.id, lat: c.lat, z: c.z }
   } else if (c.kind === 'pass') action = { ...base, kind: 'pass', toPlayerId: c.to }
   else if (c.kind === 'mark') action = { ...base, kind: 'mark', targetId: c.to }
-  else action = { ...base, kind: 'skate', path: [{ ...p.pos }, c.to], speed: p.role === 'G' ? 'normal' : 'fast', contested: attacking }
+  else action = { ...base, kind: 'skate', path: skatePath(m, p.pos, c.to), speed: p.role === 'G' ? 'normal' : 'fast', contested: attacking }
   p.actions = p.role === 'G' ? [action, { ...base, id: `${base.id}-kvar`, kind: 'wait', seconds: GOALIE_HOLD }] : [action]
   p.idx = 0
   p.idxStart = w.t
@@ -237,6 +283,13 @@ export function blockerOf(w: World, goal: Goal, shooter: PlayerRt, from: Vec, la
     .sort((a, b) => dist(a.pos, from) - dist(b.pos, from))[0]
 }
 
+export function postSeal(goal: Goal, from: Vec, goalie: PlayerRt | undefined) {
+  const lat = latOf(goal, from)
+  if (!goalie || latOf(goal, goalie.pos) * Math.sign(lat) < SEAL.side) return 0
+  const angle = (Math.atan2(Math.abs(lat), Math.max(0.01, depthOf(goal, from))) * 180) / Math.PI
+  return SEAL.most * Math.max(0, Math.min(1, (angle - SEAL.from) / (SEAL.full - SEAL.from)))
+}
+
 function launch(m: LiveMatch, aim: Aim, shooter: PlayerRt) {
   const w = m.world
   const puck = w.pucks[0]
@@ -250,7 +303,7 @@ function launch(m: LiveMatch, aim: Aim, shooter: PlayerRt) {
   const mouth = goalPoint(goal, lat)
   const blocker = blockerOf(w, goal, shooter, from, lat)
   let result: Outcome = blocker ? 'block' : shotResult(goal, from, goalie && { pos: goalie.pos, heading: goalie.heading, scale: 1 }, lat, z, w.rng)
-  if (result === 'goal' && goalie && w.rng() < m.rules.save) result = 'save'
+  if (result === 'goal' && goalie && w.rng() < 1 - (1 - m.rules.save) * (1 - postSeal(goal, from, goalie))) result = 'save'
   puck.vel = mul(norm(sub(mouth, from)), SHOT_SPEED)
   puck.noPickup = Object.fromEntries(w.players.map((p) => [p.id, w.t + 1.5]))
   const stopper = blocker ?? (result === 'save' ? goalie : undefined)
@@ -293,6 +346,10 @@ function clearDone(m: LiveMatch) {
     const a = p.actions[0]
     if (!a) continue
     const carries = w.pucks[0].carrierId === p.id
+    if (carries && p.id === m.passedTo) {
+      Object.assign(p, { actions: [], idx: 0 })
+      continue
+    }
     const lost = a.kind === 'skate' && !carries && m.rules.control === 'attack'
     if (p.idx < p.actions.length && !lost) continue
     if (a.kind === 'skate' && carries) m.arrived = p.id

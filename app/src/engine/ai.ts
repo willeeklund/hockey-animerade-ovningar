@@ -280,7 +280,8 @@ function supportFor(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | 
 }
 
 function defendFor(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | null, press = true): Intent {
-  return keepAway(w, other(p.team)) ? keepAwayDefend(w, p, carrierPos, carrierId, press) : defendIntent(w, p, carrierPos, carrierId, press)
+  if (keepAway(w, other(p.team))) return keepAwayDefend(w, p, carrierPos, carrierId, press)
+  return w.cover?.[p.team] ? coverIntent(w, p, carrierPos, carrierId) : defendIntent(w, p, carrierPos, carrierId, press)
 }
 
 function supportIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | null): Intent {
@@ -396,6 +397,59 @@ function defendIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string 
     return { target, speed: arrive(p, target, SPEEDS.fast), face: carrierPos, back: true }
   }
   return { target: slot, speed: arrive(p, slot, SPEEDS.normal), face: carrierPos }
+}
+
+const BEATEN = 5
+const RUSH = 6
+const LANE = { share: 0.45, deep: 1.2, least: 2.5 }
+const HOME = { depth: 4, reach: 6 }
+const LAST = { gap: 1.6, perM: 0.09, most: 3.6, close: 7 }
+
+function coverIntent(w: World, p: PlayerRt, carrierPos: Vec, carrierId: string | null): Intent {
+  const g = ownGoalRef(w, p.team, carrierPos)
+  const own = g.pos
+  const defenders = fielded(w, p.team)
+  const carrier = playerById(w, carrierId)
+  const beaten = (d: PlayerRt) => depthOf(g, d.pos) > depthOf(g, carrierPos) + 0.5 && dist(d.pos, own) > dist(carrierPos, own)
+  const first = (cost: (d: PlayerRt) => number, from: PlayerRt[]) => [...from].sort((a, b) => cost(a) - cost(b) || a.id.localeCompare(b.id))[0] as PlayerRt | undefined
+  const home = defenders.filter((d) => !beaten(d))
+  const alone = home.length === 1 && home[0].id === p.id
+  const presser = first((d) => dist(d.pos, carrierPos) + (beaten(d) ? BEATEN : 0), defenders)
+  const attackers = fielded(w, other(p.team))
+    .filter((a) => a.id !== carrierId)
+    .sort((a, b) => dist(a.pos, own) - dist(b.pos, own) || a.id.localeCompare(b.id))
+
+  const mate = alone ? attackers.find((a) => dist(a.pos, own) < dist(carrierPos, own) + RUSH && depthOf(g, a.pos) > 0) : undefined
+  if (mate) {
+    const lane = lerp(carrierPos, mate.pos, LANE.share)
+    const depth = Math.max(LANE.least, Math.min(depthOf(g, carrierPos), depthOf(g, mate.pos)) - LANE.deep)
+    const target = local(g, depth, latOf(g, lane))
+    return { target, speed: arrive(p, target, SPEEDS.fast), face: carrierPos, back: true }
+  }
+
+  if (presser?.id === p.id) {
+    const out = dist(carrierPos, own)
+    if (carrier && alone && out > LAST.close) {
+      const lead = add(carrierPos, mul(carrier.vel, 0.35))
+      const target = add(lead, mul(norm(sub(own, lead)), Math.min(LAST.most, LAST.gap + LAST.perM * (out - LAST.close))))
+      return { target, speed: Math.min(SPEEDS.fast, len(carrier.vel) + 2 * dist(p.pos, target)), face: carrierPos, back: true }
+    }
+    return { target: add(carrierPos, mul(norm(sub(own, carrierPos)), clamp(out * 0.06, 1.4, 2.2))), speed: SPEEDS.fast, face: carrierPos, back: true }
+  }
+
+  const away = (d: PlayerRt) => beaten(d) && dist(d.pos, own) > HOME.reach
+  if (away(p)) return { target: local(g, HOME.depth, clamp(latOf(g, p.pos) * 0.3, -2, 2)), speed: SPEEDS.fast, face: carrierPos }
+
+  const free = defenders.filter((d) => d.id !== presser?.id && !away(d))
+  for (const a of attackers) {
+    const mark = markPosition({ field: w.field, ownGoal: own, ownGoalNormal: g.n, man: a.pos, manVel: a.vel, puck: carrierPos, manHasPuck: false })
+    const d = first((q) => dist(q.pos, mark.pos), free)
+    if (!d) break
+    free.splice(free.indexOf(d), 1)
+    if (d.id === p.id) return { target: mark.pos, speed: Math.min(SPEEDS.fast, len(a.vel) + 2.5 * dist(p.pos, mark.pos)), face: mark.face, back: true }
+  }
+  const target = local(g, HOME.depth, clamp(latOf(g, carrierPos) * 0.25, -2, 2))
+  return { target, speed: arrive(p, target, SPEEDS.fast), face: carrierPos, back: true }
 }
 
 const SUPPORT_HOLD = 0.7

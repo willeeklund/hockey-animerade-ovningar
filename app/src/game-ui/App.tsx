@@ -14,6 +14,10 @@ import { TeamPicker } from './TeamPicker'
 
 type Page = 'home' | 'levels' | 'match' | 'cup' | 'player' | 'profiles'
 
+const SIZES = [
+  { value: 3 as const, name: 'Zonspel', hint: '3 mot 3 i en zon' },
+  { value: 5 as const, name: 'Helplan', hint: '5 mot 5' },
+]
 const MATCH_LENGTHS = [120, 300]
 const SKILLS = Object.keys(SKILL_NAMES) as Skill[]
 const CUP_NAMES: Record<CupKind, string> = { club: 'Klubbcupen', vm: 'VM' }
@@ -29,6 +33,7 @@ export function App() {
   const [page, setPage] = useState<Page>('home')
   const [matchup, setMatchup] = useState<Matchup>(readMatchup)
   const [difficulty, setDifficulty] = useState<Difficulty>('medium')
+  const [skaters, setSkaters] = useState<3 | 5>(5)
   const [length, setLength] = useState(300)
   const [game, setGame] = useState<{ session: Session; key: number } | null>(null)
   const [news, setNews] = useState<{ level: number; names: string[] } | null>(null)
@@ -184,9 +189,10 @@ export function App() {
               setMatchup(m)
             }}
           />
+          <Choices label="Storlek" value={skaters} options={SIZES} onChange={setSkaters} />
           <Choices label="Motstånd" value={difficulty} options={(Object.keys(DIFFICULTIES) as Difficulty[]).map((d) => ({ value: d, name: DIFFICULTIES[d].name, hint: DIFFICULTIES[d].hint }))} onChange={setDifficulty} />
           <Choices label="Matchtid" value={length} options={MATCH_LENGTHS.map((s) => ({ value: s, name: `${s / 60} minuter` }))} onChange={setLength} />
-          <button className="big" onClick={() => play({ kind: 'match', title: 'Match', matchup, difficulty, skaters: 5, seconds: length })}>
+          <button className="big" onClick={() => play({ kind: 'match', title: 'Match', matchup, difficulty, skaters, seconds: length })}>
             Starta matchen
           </button>
         </div>
@@ -248,10 +254,15 @@ function Ladder({ profile, next, onPlay }: { profile: Profile; next: LevelDef; o
           </h2>
           <p>{w.about}</p>
           <div className="steps">
-            {w.levels.map((l) => (
+            {w.levels.map((l, n) => (
               <button key={l.id} className={`step${l.kind === 'match' ? ' final' : ''}${l.id === next.id ? ' next' : ''}`} onClick={() => onPlay(l)}>
                 {l.id === next.id && <small>Nästa</small>}
-                <span>{l.title}</span>
+                <span>
+                  <b>
+                    {i + 1}.{n + 1}
+                  </b>{' '}
+                  {l.title}
+                </span>
                 <Stars n={profile.stars[l.id] ?? 0} />
               </button>
             ))}

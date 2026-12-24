@@ -8,7 +8,14 @@ export const DIFFICULTIES: Record<Difficulty, { name: string; hint: string; spee
   hard: { name: 'Tufft', hint: '5 sekunder per val', speed: 1.14, poke: 2.1, save: 0.5, think: 5 },
 }
 
-export function rulesFor(d: Difficulty, seconds: number, extra: { control?: Control; suddenDeath?: boolean; think?: number | null } = {}): Rules {
+export function rulesFor(d: Difficulty, seconds: number, extra: { control?: Control; suddenDeath?: boolean; think?: number | null; iceOnly?: boolean } = {}): Rules {
   const { speed, poke, save, think } = DIFFICULTIES[d]
-  return { seconds, control: extra.control ?? 'attack', boost: { away: { speed, poke } }, save, think: extra.think === undefined ? think : extra.think, suddenDeath: !!extra.suddenDeath }
+  return { seconds, control: extra.control ?? 'attack', boost: { away: { speed, poke } }, save, think: extra.think === undefined ? think : extra.think, suddenDeath: !!extra.suddenDeath, iceOnly: extra.iceOnly, looseRivals: d === 'easy' }
+}
+
+const ZONE_GOALS = 0.6
+
+export function matchRules(d: Difficulty, seconds: number, skaters: 3 | 5, suddenDeath?: boolean): Rules {
+  const rules = rulesFor(d, seconds, { suddenDeath })
+  return skaters === 5 ? rules : { ...rules, save: 1 - (1 - rules.save) * ZONE_GOALS }
 }

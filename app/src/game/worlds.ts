@@ -2,8 +2,8 @@ import { template } from '../editor/templates'
 import { goalieSpot } from '../engine/ai'
 import { mulberry32 } from '../engine/vec'
 import { playerById } from '../engine/world'
-import { attackSide, goalAcross, goalNormal, goalsOf, nearestGoal } from '../model/rink'
-import type { Player, Scenario, SimEvent } from '../model/types'
+import { attackSide, clampToField, FIELDS, goalAcross, goalNormal, goalsOf, nearestGoal } from '../model/rink'
+import type { Action, Player, Scenario, SimEvent, Vec } from '../model/types'
 import type { Difficulty } from './difficulty'
 import type { Control, LiveMatch } from './liveMatch'
 import { startSituation } from './liveMatch'
@@ -14,7 +14,10 @@ interface Setup {
   home: Spot[]
   away: Spot[]
   goalie?: Spot
+  run?: { path: Spot[]; speed: 'slow' | 'normal' | 'fast' }
 }
+
+export type Size = 'zone' | 'full'
 
 export interface Drill {
   id: string
@@ -26,6 +29,8 @@ export interface Drill {
   difficulty: Difficulty
   think?: number | null
   exit?: boolean
+  iceOnly?: boolean
+  size?: Size
 }
 
 export interface MatchLevel {
@@ -47,7 +52,6 @@ export interface WorldDef {
   levels: LevelDef[]
 }
 
-export const TRIES = 4
 const ATTEMPT_SECONDS = 14
 const JITTER = 0.5
 
@@ -56,12 +60,14 @@ const attack = drill('attack')
 const defend = drill('defend')
 const goalie = drill('goalie')
 const breakout = drill('attack', true)
+const zone = (d: Drill): Drill => ({ ...d, size: 'zone' })
+const ice = (d: Drill): Drill => ({ ...d, iceOnly: true })
 const match = (id: string, title: string, difficulty: Difficulty, skaters: 3 | 5, seconds: number): MatchLevel => ({ id, kind: 'match', title, goal: 'Vinn matchen', difficulty, skaters, seconds })
 
 const S = {
   hole: { home: [[18, 4]], away: [[9, 0]], goalie: [24.7, -0.5] },
   backdoor: { home: [[20, -6], [24.3, 1.5]], away: [[18, -1], [14, 3]] },
-  closed: { home: [[20, -4], [22.8, 3.8]], away: [[22.1, 2.3], [15, -5]], goalie: [25.2, 0.45] },
+  closed: { home: [[20.3, -3], [22.8, 3.8]], away: [[22.1, 2.3], [15, -5]], goalie: [25.2, 0.45] },
   two: { home: [[16, -8], [22, 4], [14, 7]], away: [[19.5, -7.5], [15, 5]] },
 } satisfies Record<string, Setup>
 
@@ -71,14 +77,14 @@ export const WORLDS: WorldDef[] = [
     name: 'Skjut eller passa',
     about: 'Se luckan i målet och kompisen som är fri.',
     levels: [
-      attack('v1-1', 'Öppet mål', 'Peka på målet och sikta i den tomma delen.', 'easy', [{ home: [[20, 3]], away: [], goalie: [25.3, -0.5] }]),
-      attack('v1-2', 'Hitta luckan', 'Var är den största luckan?', 'easy', [S.hole]),
-      attack('v1-3', 'Närmare är bättre', 'Skjuta härifrån eller åka närmare först?', 'easy', [{ home: [[11.5, 2]], away: [[2, 0]] }]),
-      attack('v1-4', 'Bortre stolpen', 'Målvakten täcker dig. Vem är fri?', 'easy', [S.backdoor]),
-      attack('v1-5', 'Passningen är stängd', 'Backen täcker kompisen. Vad gör du då?', 'medium', [S.closed]),
-      attack('v1-6', 'Två kompisar', 'Vem har bäst läge?', 'medium', [S.two]),
-      attack('v1-7', 'Returen', 'Skjut så att kompisen kan ta returen.', 'medium', [{ home: [[17, 0], [23, 2]], away: [[13, 5], [21.9, 1.9]] }]),
-      attack('v1-8', 'Snabbt val', 'Blandade lägen. Tre sekunder på dig!', 'medium', [S.hole, S.backdoor, S.closed, S.two], 3),
+      zone(attack('v1-1', 'Öppet mål', 'Peka på målet och sikta i den tomma delen.', 'easy', [{ home: [[20, 3]], away: [], goalie: [25.3, -0.5] }])),
+      zone(attack('v1-2', 'Hitta luckan', 'Var är den största luckan?', 'easy', [S.hole])),
+      zone(attack('v1-3', 'Närmare är bättre', 'Skjuta härifrån eller åka närmare först?', 'easy', [{ home: [[11.5, 2]], away: [[2, 0]] }])),
+      zone(attack('v1-4', 'Bortre stolpen', 'Målvakten täcker dig. Vem är fri?', 'easy', [S.backdoor])),
+      zone(attack('v1-5', 'Passningen är stängd', 'Backen täcker kompisen. Vad gör du då?', 'medium', [S.closed])),
+      zone(attack('v1-6', 'Två kompisar', 'Vem har bäst läge?', 'medium', [S.two])),
+      zone(attack('v1-7', 'Returen', 'Skjut så att kompisen kan ta returen.', 'medium', [{ home: [[20, -1], [23.6, 2.6]], away: [[13, 5], [22.4, 1.9]] }])),
+      zone(attack('v1-8', 'Snabbt val', 'Blandade lägen. Tre sekunder på dig!', 'medium', [S.hole, S.backdoor, S.closed, S.two], 3)),
       match('v1-m', 'Match 3 mot 3', 'easy', 3, 180),
     ],
   },
@@ -87,7 +93,7 @@ export const WORLDS: WorldDef[] = [
     name: 'Hitta ytan',
     about: 'Använd hela banan och åk dit det är tomt.',
     levels: [
-      attack('v2-1', 'Runt backen', 'Peka på isen där det är fritt.', 'easy', [{ home: [[9, 0]], away: [[14, 0.8]] }]),
+      zone(attack('v2-1', 'Runt backen', 'Peka på isen där det är fritt.', 'easy', [{ home: [[9, 0]], away: [[14, 0.8]] }])),
       attack('v2-2', 'Ta kanten', 'Mitten är full. Var finns det plats?', 'medium', [{ home: [[8, 4]], away: [[13, 0], [16, -4]] }]),
       attack('v2-3', 'Byt sida', 'Alla är på din sida. Vem är fri på den andra?', 'medium', [{ home: [[12, -8], [13, 8]], away: [[15, -9], [18, -5]] }]),
       attack('v2-4', 'Passa på djupet', 'Hitta kompisen närmast mål.', 'medium', [{ home: [[8.5, -2], [18, 6], [6, -8]], away: [[12, -3], [15, 0]] }]),
@@ -101,7 +107,7 @@ export const WORLDS: WorldDef[] = [
     name: 'Överläge',
     about: 'Ni är fler. Lura backen och gör mål.',
     levels: [
-      attack('v3-1', 'Två mot en', 'Backen kan bara ta en av er.', 'easy', [{ home: [[10, -4], [11, 4]], away: [[17, 0]] }]),
+      zone(attack('v3-1', 'Två mot en', 'Backen kan bara ta en av er.', 'easy', [{ home: [[10, -4], [11, 4]], away: [[17, 0]] }])),
       attack('v3-2', 'Backen tar passningen', 'Titta vart backen går innan du väljer.', 'medium', [{ home: [[13, -5], [14, 4]], away: [[18, 2]] }]),
       attack('v3-3', 'Backen tar dig', 'Nu kommer backen mot dig.', 'medium', [{ home: [[13, -5], [14, 4]], away: [[17, -4]] }]),
       attack('v3-4', 'Tre mot två', 'En av er är alltid fri.', 'medium', [{ home: [[9, 0], [11, -8], [11, 8]], away: [[16, -2.5], [16, 2.5]] }]),
@@ -115,12 +121,14 @@ export const WORLDS: WorldDef[] = [
     name: 'Försvara',
     about: 'Peka var du ska stå, eller på den du vill täcka.',
     levels: [
-      defend('v4-1', 'En mot en', 'Håll dig mellan puckföraren och ditt mål.', 'easy', [{ home: [[-13, 1]], away: [[-4, 2]] }]),
-      defend('v4-2', 'Ensam mot två', 'Ta bort passningen eller möt puckföraren?', 'easy', [{ home: [[-16, 0]], away: [[-8, -4], [-9, 4]] }]),
+      zone(defend('v4-1', 'En mot en', 'Håll dig mellan puckföraren och ditt mål.', 'easy', [{ home: [[-13, 1]], away: [[-4, 2]] }])),
+      zone(defend('v4-2', 'Ensam mot två', 'Ta bort passningen eller möt puckföraren?', 'easy', [{ home: [[-16, 0]], away: [[-8, -4], [-9, 4]] }])),
       defend('v4-3', 'Två mot två', 'Din kompis tar en. Vem tar du?', 'medium', [{ home: [[-15, 3], [-15, -3]], away: [[-7, -4], [-8, 5]] }]),
       defend('v4-4', 'Framför mål', 'Släpp inte någon fri vid stolpen.', 'medium', [{ home: [[-20.5, 1.5], [-20, -5]], away: [[-12, -8], [-19, 5]] }]),
       defend('v4-5', 'Jaga hem', 'Du är bakom. Vem hinner du till?', 'medium', [{ home: [[-8, 4], [-14, -2]], away: [[-2, -5], [-4, 5], [-1, 10]] }]),
       defend('v4-6', 'Boxplay', 'Fyra mot fem. Var är det farligast?', 'hard', [{ home: [[-18, 3], [-18, -3], [-22, 2], [-22, -2]], away: [[-9, -9], [-21, 0.5], [-14, 8], [-9, 1], [-18, -9]] }]),
+      ice(zone(defend('forsvar-tack-passningen', 'Ensam back', 'Täck passningen och låt målvakten ta skytten. Peka vart du åker.', 'easy', [{ home: [[-19, 0]], away: [[-14, -5.5], [-15, 5]] }]))),
+      ice(zone(defend('forsvar-tvinga-ut', 'Tvinga ut på kanten', 'Åk så att vägen till målet är stängd. Då måste de ut på kanten.', 'medium', [{ home: [[-15, -2]], away: [[-9, 3]] }]))),
       match('v4-m', 'Match', 'medium', 5, 300),
     ],
   },
@@ -143,12 +151,26 @@ export const WORLDS: WorldDef[] = [
     name: 'Målvakt',
     about: 'Peka på isen där målvakten ska stå.',
     levels: [
-      goalie('v6-1', 'Skott från mitten', 'Kliv ut så att målet blir mindre.', 'easy', [{ home: [[-16, 7]], away: [[-13, 0]] }]),
-      goalie('v6-2', 'Skott från sidan', 'Följ pucken, inte målet.', 'easy', [{ home: [[-14, 0]], away: [[-17, -8]] }]),
+      zone(goalie('v6-1', 'Skott från mitten', 'Kliv ut så att målet blir mindre.', 'easy', [{ home: [[-16, 7]], away: [[-13, 0]] }])),
+      zone(goalie('v6-2', 'Skott från sidan', 'Följ pucken, inte målet.', 'easy', [{ home: [[-14, 0]], away: [[-17, -8]] }])),
       goalie('v6-3', 'Friläge', 'Lagom långt ut. Annars åker de runt dig.', 'medium', [{ home: [[2, 0]], away: [[-9, 1]] }]),
       goalie('v6-4', 'Två mot en', 'Tänk på passningen tvärs över.', 'medium', [{ home: [[-17, 1], [-13, -3]], away: [[-10, -5], [-11, 5]] }]),
       goalie('v6-5', 'Ur hörnet', 'Stå nära stolpen, men var redo.', 'medium', [{ home: [[-20, 2], [-17, -5]], away: [[-23, -9], [-18, 4]] }]),
       goalie('v6-6', 'Snabba skott', 'Blandade lägen. Tre sekunder på dig!', 'hard', [{ home: [[-16, 7]], away: [[-13, 1]] }, { home: [[-14, 0]], away: [[-17, 8]] }, { home: [[-17, 0]], away: [[-10, 5], [-11, -5]] }], 3),
+    ],
+  },
+  {
+    id: 'mitten',
+    name: 'Passa över mittlinjen',
+    about: 'Tänk dig ett streck mellan målen. Går pucken över det måste målvakten byta sida.',
+    levels: [
+      zone(attack('mitten-tvars-over', 'Tvärs över', 'Målvakten står på din sida. Vem är fri på den andra?', 'medium', [{ home: [[20, -5.5], [21, 5]], away: [[13, 1]] }])),
+      zone(attack('mitten-ratt-kompis', 'Rätt kompis', 'En är nära dig, en är på andra sidan. Vem får bäst läge?', 'medium', [{ home: [[19, -6], [16, -2], [22, 4.5]], away: [[17, 3], [14, -5]] }])),
+      zone(attack('mitten-fran-hornet', 'Från hörnet', 'Passa ut framför mål till bortre sidan.', 'medium', [{ home: [[24, -7], [21, 3.5]], away: [[19, -3]] }])),
+      zone(attack('mitten-kungens-kurva', 'Kungens kurva', 'Åk runt målet, så att målvakten byter sida. Passa sedan tillbaka till kompisen.', 'medium', [{ home: [[23.5, -4.5], [16.5, -6.5]], away: [[20, -3]], run: { path: [[19.5, -5.5], [22, -4], [23.2, -2.8]], speed: 'slow' } }])),
+      zone(attack('mitten-kungens-kurva-press', 'Kungens kurva med press', 'Samma sak, men nu jagar en back dig.', 'hard', [{ home: [[23.5, -4.5], [16.5, -6.5]], away: [[21, -4]], run: { path: [[19.5, -5.5], [22, -4], [23.2, -2.8]], speed: 'slow' } }])),
+      attack('mitten-tre-mot-tva', 'Tre mot två över mitten', 'Dra backarna till din sida och byt sida på pucken.', 'hard', [{ home: [[18, -6], [20.5, 5.5], [11, 0]], away: [[20.5, -4], [16, -1]] }]),
+      match('mitten-match', 'Match 3 mot 3', 'hard', 3, 240),
     ],
   },
 ]
@@ -158,19 +180,32 @@ export const LEVELS = WORLDS.flatMap((w) => w.levels)
 const HOME_IDS = ['h1', 'h2', 'h3', 'h4', 'h5']
 const AWAY_IDS = ['a1', 'a2', 'a3', 'a4', 'a5']
 
+const ZONE_LABELS = ['C', 'LW', 'LD']
+
 export function lineup(skaters: 3 | 5): Scenario {
-  const s = template('5v5')
-  if (skaters === 5) return s
-  const keep = new Set(['h1', 'h2', 'h4', 'hg', 'a1', 'a2', 'a4', 'ag'])
-  return { ...s, players: s.players.filter((p) => keep.has(p.id) || p.role === 'G') }
+  if (skaters === 5) return template('5v5')
+  const s = template('zone3v3')
+  return { ...s, players: s.players.map((p) => (p.role === 'G' ? p : { ...p, label: ZONE_LABELS[Number(p.id[1]) - 1] })) }
+}
+
+function toZone(p: Vec, end: number): Vec {
+  const { goalLineX, goalY } = FIELDS.zone
+  return clampToField(FIELDS.zone, { x: p.x - end * (FIELDS.full.goalLineX - goalLineX), y: p.y + goalY }, 1).pos
 }
 
 export function situation(d: Drill, seed: number, look: Scenario['settings']): Scenario {
   const rng = mulberry32(seed * 7 + 3)
-  const base = template('5v5')
+  const small = d.size === 'zone'
+  const settings = { ...look, layout: small ? ('zone' as const) : undefined, seed, offside: false }
+  const full = template('5v5')
+  const base = small ? { ...full, settings, players: full.players.map((p) => (p.role === 'G' ? { ...p, pos: toZone(p.pos, Math.sign(p.pos.x)) } : p)) } : full
+  const end = d.control === 'attack' ? 1 : -1
   const setup = d.setups[(seed - 1) % d.setups.length]
   const flip = d.setups.length === 1 && seed % 2 === 0 ? -1 : 1
-  const at = ([x, y]: Spot, j = JITTER) => ({ x: x + (rng() * 2 - 1) * j, y: flip * (y + (rng() * 2 - 1) * j) })
+  const at = ([x, y]: Spot, j = JITTER) => {
+    const p = { x: x + (rng() * 2 - 1) * j, y: flip * (y + (rng() * 2 - 1) * j) }
+    return small ? toZone(p, end) : p
+  }
   const roleOf = (p: Player, i: number, n: number): Player => ({ ...p, role: n > 3 ? p.role : i < 3 ? 'F' : 'D' })
   const place = (ids: string[], spots: Spot[], heading: number) =>
     spots.map((s, i) => ({ ...roleOf(base.players.find((p) => p.id === ids[i])!, i, spots.length), pos: at(s), heading }))
@@ -183,11 +218,21 @@ export function situation(d: Drill, seed: number, look: Scenario['settings']): S
   const keepers = base.players
     .filter((p) => p.role === 'G')
     .map((p) => (p.team === carrier.team ? p : { ...p, pos: setup.goalie ? at(setup.goalie, 0.1) : ready, heading: Math.atan2(carrier.pos.y - ready.y, carrier.pos.x - ready.x) }))
+  const run = setup.run
+  const mate = home[1]
+  const actions: Action[] = run
+    ? [
+        { id: 'run-1', kind: 'wait', playerId: mate.id, seconds: 0.1 },
+        { id: 'run-2', kind: 'skate', playerId: mate.id, speed: run.speed, path: [mate.pos, ...run.path.map((p) => at(p, 0.2))] },
+        { id: 'run-3', kind: 'wait', playerId: mate.id, seconds: 2.5, untilPuck: true },
+      ]
+    : []
   return {
     ...base,
+    actions,
     players: [...home, ...away, ...keepers],
     pucks: [{ id: 'k1', pos: { x: carrier.pos.x + (defending ? -0.7 : 0.7), y: carrier.pos.y } }],
-    settings: { ...look, seed, offside: false },
+    settings,
   }
 }
 

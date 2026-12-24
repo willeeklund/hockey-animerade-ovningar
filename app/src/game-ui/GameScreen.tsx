@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import type { LessonStep } from '../game/lesson'
 import { SKILL_NAMES, average, drillStars, matchStars, type Profile } from '../game/progress'
 import type { Skill, Stars as StarCount } from '../game/evaluate'
 import { DIFFICULTIES } from '../game/difficulty'
-import { advanceMatch, choose, createMatch, restore, shotSpot, think, type Choice, type LiveMatch, type Outcome } from '../game/liveMatch'
+import { advanceMatch, choose, createMatch, restore, roundSpot, shotSpot, think, type Choice, type LiveMatch, type Outcome } from '../game/liveMatch'
 import { clubOf, dressed, jerseys, numbered, type Matchup } from '../game/teams'
-import { attemptEnd, castOf, END_TEXT, GOOD_ENDS, lineup, startAttempt, TRIES, type AttemptEnd } from '../game/worlds'
+import { attemptEnd, castOf, END_TEXT, GOOD_ENDS, lineup, startAttempt, type AttemptEnd } from '../game/worlds'
 import { TEAM_COLORS } from '../model/rink'
 import type { SimEvent, Team } from '../model/types'
 import { playGoal, playPost, playSave, playShot } from '../view3d/sound'
@@ -24,17 +25,17 @@ const TIP_PER_LETTER = 0.09
 const TIP_LEAST = 3.5
 const REPLAY_AFTER = 1.1
 const GOAL_PAUSE = 2.5
-const DEMO_SECONDS = 4
 const CELEBRATE = 1.4
 const QUALITY_NAMES: Record<Quality, string> = { full: 'Full', light: 'Lätt' }
 
-type Ask = 'near' | 'far' | 'aim' | 'defend' | 'goalie'
+type Ask = 'near' | 'far' | 'aim' | 'defend' | 'ice' | 'goalie'
 
 const PROMPTS: Record<Ask, string> = {
   near: 'Skjut, passa eller åk? Peka!',
   far: 'Passa eller åk? Peka på en kompis eller på isen.',
   aim: 'Var vill du sikta? Peka i målet.',
   defend: 'Vem tar du? Peka på en motståndare eller på isen.',
+  ice: 'Vart åker du? Peka på isen.',
   goalie: 'Var ska målvakten stå? Peka på isen.',
 }
 
@@ -42,7 +43,7 @@ const OUTCOMES: Record<Outcome, string> = { goal: 'MÅL!', save: 'RÄDDNING!', p
 
 const clockText = (s: number) => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}`
 
-const NO_HUD = { home: 0, away: 0, clock: 0, fps: 0, goal: null as Team | null, over: false, ask: null as Ask | null, left: 1, hidden: [] as HiddenMate[], outcome: null as Outcome | null, replay: false, overtime: false }
+const NO_HUD = { home: 0, away: 0, clock: 0, fps: 0, goal: null as Team | null, over: false, ask: null as Ask | null, left: 1, hidden: [] as HiddenMate[], outcome: null as Outcome | null, replay: false, overtime: false, round: false }
 
 interface Tip {
   stars: number
@@ -83,7 +84,8 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
   const judge = useRef<Judge | null>(null)
   const probe = useRef<Probe | null>(null)
   const running = useRef(false)
-  const demo = useRef(0)
+  const teaching = useRef<{ steps: number; asked: boolean } | null>(null)
+  const awarded = useRef<Tried | null>(null)
   const press = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null)
   const seed = useRef(1)
   const judged = useRef<Judged[]>([])
@@ -101,8 +103,8 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
   const [hud, setHud] = useState(NO_HUD)
   const [tip, setTip] = useState<Tip | null>(null)
   const [tried, setTried] = useState<Tried | null>(null)
-  const [scores, setScores] = useState<number[]>([])
-  const [finished, setFinished] = useState(false)
+  const [lesson, setLesson] = useState<{ step: LessonStep; at: number } | null>(null)
+  const [taught, setTaught] = useState(false)
   const [, refresh] = useState(0)
   const [probing, setProbing] = useState<string | null>(null)
   const [result, setResult] = useState<ProbeResult | null>(null)
@@ -152,15 +154,13 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
       scored = now === 'goal' || now === 'against' ? now : null
       const end = scored && match.goalPause > GOAL_PAUSE - CELEBRATE ? null : now
       if (end) scored = null
-      const over = demo.current > 0 ? end || match.world.t > demo.current : end
-      if (!over) return
+      if (!end) return
       running.current = false
       match.choice = null
-      if (demo.current > 0) {
-        demo.current = 0
-        setTried((t) => t && { ...t })
-        refresh((n) => n + 1)
-      } else setTried({ end: end!, seed: seed.current })
+      if (teaching.current) {
+        teaching.current = null
+        setTaught(true)
+      } else setTried({ end, seed: seed.current })
     }
 
     const tick = (now: number) => {
@@ -185,7 +185,11 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
           if (!best.current || last3) best.current = clip
           s.play(clip)
         }
-        if (!match.auto) {
+        const t = teaching.current
+        if (t && match.choice && !t.asked) {
+          t.asked = true
+          j.lesson(match, t.steps++, (step) => teaching.current === t && setLesson({ step, at: 0 }))
+        } else if (!t && !match.auto) {
           j.watch(match)
           if (think(match, dt)) showTip(0, 'Tiden gick ut! Bestäm dig lite snabbare.', null)
         }
@@ -203,12 +207,13 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
         fps: Math.round((frames * 1000) / (now - hudAt)),
         goal: match.goalPause > 0 ? goalBy : null,
         over: match.over,
-        ask: !c ? null : control !== 'attack' ? control : c.aiming ? 'aim' : c.nearGoal ? 'near' : 'far',
+        ask: !c ? null : match.rules.iceOnly ? 'ice' : control !== 'attack' ? control : c.aiming ? 'aim' : c.nearGoal ? 'near' : 'far',
         left: c && c.left !== null && match.rules.think ? c.left / match.rules.think : 1,
         hidden: s.hiddenMates(),
         outcome: match.outcome && match.world.t < match.outcome.until ? match.outcome.result : null,
         replay: s.replaying,
         overtime: match.clock === 0 && !match.over,
+        round: !!c && !c.aiming && !!roundSpot(match),
       })
       hudAt = now
       frames = 0
@@ -229,6 +234,12 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
   useEffect(() => stage.current?.setQuality(quality), [quality])
 
   useEffect(() => stage.current?.setView(view), [view])
+
+  const saying = lesson?.step.texts[lesson.at]
+  useEffect(() => {
+    stage.current?.show(saying?.show ?? null)
+    if (saying && props.current.speakUp) speak(saying.text)
+  }, [saying])
 
   const showTip = (stars: number, text: string, better: string | null) => {
     const next = { stars, text, better }
@@ -254,7 +265,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
 
   const act = (c: Choice) => {
     const m = live.current
-    if (!m?.choice || !running.current) return
+    if (!m?.choice || !running.current || teaching.current) return
     judge.current?.decide(c, (j) => {
       judged.current.push(j)
       all.current.push({ skill: j.verdict.skill, stars: j.verdict.stars })
@@ -273,7 +284,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
 
   const pause = (on: boolean) => {
     setMenu(on)
-    if (started && !tried && !finished) running.current = !on
+    if (started && (!tried || teaching.current)) running.current = !on
   }
 
   const runProbe = () => {
@@ -299,7 +310,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     if (stage.current?.replaying) return stage.current.stopReplay()
     const m = live.current
     const box = wrap.current!.getBoundingClientRect()
-    const c = running.current && !m?.auto ? stage.current?.pick(e.clientX - box.left, e.clientY - box.top) : null
+    const c = running.current && !m?.auto && !teaching.current ? stage.current?.pick(e.clientX - box.left, e.clientY - box.top) : null
     if (!m?.choice || !c) return
     if (c.kind === 'aim' || c.kind === 'back') {
       m.choice.aiming = c.kind === 'aim'
@@ -307,19 +318,27 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     } else act(c)
   }
 
+  const hover = (e: PointerEvent | null) => {
+    const box = wrap.current!.getBoundingClientRect()
+    stage.current?.hover(e && running.current && !teaching.current ? { x: e.clientX - box.left, y: e.clientY - box.top } : null)
+  }
+
   const pressDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (press.current) return
+    hover(e)
     e.currentTarget.setPointerCapture(e.pointerId)
     press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false }
   }
 
   const pressMove = (e: PointerEvent) => {
     const p = press.current
+    if (!p && e.pointerType === 'mouse') hover(e)
     if (!p || p.id !== e.pointerId) return
     const dx = e.clientX - p.x
     const dy = e.clientY - p.y
     if (!p.dragging && Math.hypot(dx, dy) < DRAG_PX) return
     p.dragging = true
+    hover(null)
     p.x = e.clientX
     p.y = e.clientY
     if (running.current && live.current?.rules.control === 'attack') stage.current?.lookAround(dx, dy)
@@ -329,6 +348,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     const p = press.current
     if (!p || p.id !== e.pointerId) return
     press.current = null
+    hover(null)
     stage.current?.releaseHead()
     if (tapped && !p.dragging) point(e)
   }
@@ -338,51 +358,64 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     if (to) act({ kind: 'skate', to })
   }
 
-  const attempt = (n: number) => {
+  const skateRound = () => {
+    const to = live.current ? roundSpot(live.current) : null
+    if (to) act({ kind: 'skate', to })
+  }
+
+  const attempt = (n: number, lesson = false) => {
     const m = live.current
     if (!m || !drill) return
     seed.current = n
-    demo.current = 0
-    judged.current = []
+    teaching.current = lesson ? { steps: 0, asked: false } : null
+    if (!lesson) {
+      judged.current = []
+      setTried(null)
+    }
     judge.current?.forget()
+    setLesson(null)
+    setTaught(false)
     m.auto = false
     startAttempt(m, drill, n)
     m.scenario = numbered(m.scenario, profile.number)
     stage.current?.forget()
     stage.current?.lookAhead()
     putTip(null)
-    setTried(null)
     running.current = true
   }
 
   const weakest = judged.current.reduce<Judged | null>((w, j) => (!w || j.verdict.stars < w.verdict.stars ? j : w), null)
   const attemptStars = average(judged.current.map((j) => j.verdict.stars))
 
-  const showBest = () => {
+  const levelStars = attemptStars ? drillStars(attemptStars) : 1
+  const checking = !!tried && !!judge.current?.busy
+
+  useEffect(() => {
+    if (!drill || !tried || checking || awarded.current === tried) return
+    awarded.current = tried
+    onLevel(drill.id, levelStars)
+  }, [drill, tried, checking, levelStars, onLevel])
+
+  const goOn = () => {
     const m = live.current
-    if (!m || !weakest) return
-    Object.assign(m, restore(weakest.situation, 77), { auto: false, over: false, goalPause: 0 })
-    choose(m, weakest.verdict.best)
-    m.auto = true
-    demo.current = m.world.t + DEMO_SECONDS
+    const t = teaching.current
+    if (!m || !t || !lesson) return
+    if (lesson.at + 1 < lesson.step.texts.length) return setLesson({ ...lesson, at: lesson.at + 1 })
+    Object.assign(m, restore(m, lesson.step.seed))
+    choose(m, lesson.step.choice)
+    t.asked = false
+    setLesson(null)
     stage.current?.lookAhead()
+  }
+
+  const stopLesson = () => {
+    teaching.current = null
+    running.current = false
+    judge.current?.forget()
+    if (live.current) live.current.choice = null
+    setLesson(null)
+    setTaught(true)
     refresh((n) => n + 1)
-    running.current = true
-  }
-
-  const nextTry = () => {
-    const total = [...scores, attemptStars || 1]
-    setScores(total)
-    if (total.length < TRIES) return attempt(seed.current + 1)
-    setTried(null)
-    setFinished(true)
-    onLevel(drill!.id, drillStars(average(total)))
-  }
-
-  const restartDrill = () => {
-    setScores([])
-    setFinished(false)
-    attempt(seed.current + 1)
   }
 
   useEffect(() => {
@@ -396,18 +429,18 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
 
   const matchup = session.matchup
   const winner: Team | null = hud.home === hud.away ? null : hud.home > hud.away ? 'home' : 'away'
-  const playing = started && !probing && !result && !menu && !tried && !finished && !hud.replay
+  const playing = started && !probing && !result && !menu && !tried && !hud.replay
   const bySkill = (Object.keys(SKILL_NAMES) as Skill[]).flatMap((k) => {
     const mine = all.current.filter((c) => c.skill === k).map((c) => c.stars)
     return mine.length ? [{ k, n: mine.length, avg: average(mine) }] : []
   })
   const toTrain = [...bySkill].sort((a, b) => a.avg - b.avg)[0]
-  const showing = demo.current > 0
-  const checking = !!tried && !judged.current.length && !!judge.current?.busy
+  const showing = !!tried && !!teaching.current
+  const learn = levelStars === 1 && !taught
 
   return (
     <div className="game" ref={wrap}>
-      <canvas ref={canvas} onPointerDown={pressDown} onPointerMove={pressMove} onPointerUp={(e) => pressUp(e, true)} onPointerCancel={(e) => pressUp(e, false)} />
+      <canvas ref={canvas} onPointerDown={pressDown} onPointerMove={pressMove} onPointerUp={(e) => pressUp(e, true)} onPointerCancel={(e) => pressUp(e, false)} onPointerLeave={() => hover(null)} />
       {session.kind === 'match' ? (
         <div className="scoreboard">
           <TeamTag matchup={matchup} team="home" />
@@ -419,9 +452,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
       ) : (
         <div className="scoreboard">
           <strong>{drill!.title}</strong>
-          <span className="clock">
-            {Math.min(TRIES, scores.length + 1)} av {TRIES}
-          </span>
+          <Stars n={profile.stars[drill!.id] ?? 0} />
         </div>
       )}
       <button className="menu-button" disabled={!!probing} onClick={() => pause(true)}>
@@ -437,10 +468,11 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
           {hud.left < 1 && <i className="timer" style={{ transform: `scaleX(${Math.max(0, hud.left)})` }} />}
         </div>
       )}
-      {hud.ask === 'far' && playing && (
-        <button className="skate" onClick={skateToShot}>
-          Åk till skottläge
-        </button>
+      {playing && (hud.ask === 'far' || hud.round) && (
+        <div className="skates">
+          {hud.round && <button onClick={skateRound}>Åk runt målet</button>}
+          {hud.ask === 'far' && <button onClick={skateToShot}>Åk till skottläge</button>}
+        </div>
       )}
       {hud.ask &&
         playing &&
@@ -465,7 +497,18 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
         </div>
       )}
       {probing && <div className="status">{probing}</div>}
-      {showing && <div className="prompt">Så här kan man göra</div>}
+      {showing && !menu && <div className="prompt">Så här kan man göra</div>}
+      {showing && !menu && saying && (
+        <div className="lesson" role="status">
+          <p>{saying.text}</p>
+          <div className="row">
+            <button onClick={stopLesson}>Hoppa över</button>
+            <button className="big" onClick={goOn}>
+              Vidare
+            </button>
+          </div>
+        </div>
+      )}
       {!started && !menu && (
         <div className="panel">
           <h1>{drill ? drill.title : session.kind === 'match' ? session.title : ''}</h1>
@@ -482,37 +525,26 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
       )}
       {tried && !showing && !menu && (
         <div className="panel low">
-          <h1 className={GOOD_ENDS.includes(tried.end) ? 'good' : ''}>{END_TEXT[tried.end]}</h1>
+          <h1 className={!taught && GOOD_ENDS.includes(tried.end) ? 'good' : ''}>{taught ? 'Nu är det din tur!' : END_TEXT[tried.end]}</h1>
+          {!checking && !taught && <Stars n={levelStars} />}
           {checking && <p>Tittar på ditt val …</p>}
-          {weakest && (
-            <>
-              <Stars n={Math.round(attemptStars)} />
-              <p>
-                {weakest.verdict.text} {weakest.verdict.better && <b>{weakest.verdict.better}</b>}
-              </p>
-            </>
+          {weakest && !checking && !taught && (
+            <p>
+              {weakest.verdict.text} {weakest.verdict.better && <b>{weakest.verdict.better}</b>}
+            </p>
           )}
-          {!weakest && !checking && <p>Du hann inte välja. Prova igen!</p>}
+          {!weakest && !checking && !taught && <p>Du hann inte välja. Prova igen!</p>}
           <div className="row">
-            <button onClick={() => attempt(tried.seed)}>Samma läge igen</button>
-            {weakest?.verdict.better && <button onClick={showBest}>Visa bästa valet</button>}
-            <button className="big" onClick={nextTry}>
-              {scores.length + 1 < TRIES ? 'Nästa' : 'Klar'}
+            <button className={taught ? 'big' : ''} onClick={() => attempt(tried.seed)}>
+              {taught ? 'Prova själv' : 'Samma läge igen'}
             </button>
-          </div>
-        </div>
-      )}
-      {finished && !menu && (
-        <div className="panel">
-          <h1>{drill!.title}</h1>
-          <Stars n={drillStars(average(scores))} />
-          <p>{drillStars(average(scores)) === 3 ? 'Du läser spelet perfekt!' : 'Fler kloka val ger fler stjärnor.'}</p>
-          <button className="big" onClick={onNext}>
-            Nästa bana
-          </button>
-          <div className="row">
-            <button onClick={restartDrill}>Spela igen</button>
-            <button onClick={onQuit}>Till banorna</button>
+            <button onClick={() => attempt(tried.seed + 1)}>Nytt läge</button>
+            <button className={learn ? 'big' : ''} onClick={() => attempt(tried.seed, true)}>
+              {taught ? 'Se igen' : 'Se hur man kan göra'}
+            </button>
+            <button className={learn || taught ? '' : 'big'} disabled={checking} onClick={onNext}>
+              Nästa bana
+            </button>
           </div>
         </div>
       )}

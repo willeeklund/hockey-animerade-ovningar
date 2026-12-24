@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { GOAL_HEIGHT } from '../engine/netView'
+import { distToSegment } from '../engine/vec'
 import { clampToField, fieldOf, goalAcross, goalNormal, RINK } from '../model/rink'
 import type { Frame, Scenario, SimEvent, Vec } from '../model/types'
-import { AIM_LIMIT, attackedGoal, matchFrame, puckHeight, type Choice, type LiveMatch } from '../game/liveMatch'
+import { AIM_LIMIT, attackedGoal, matchFrame, puckHeight, roundSpot, slotOf, type Choice, type LiveMatch } from '../game/liveMatch'
+import type { Show } from '../game/lesson'
 import type { Reaction } from '../view3d/figures'
 import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupRenderer, sportOf, type Gear, type Level } from '../view3d/level'
 
@@ -41,8 +43,9 @@ const REPLAY_CAM = { back: 3.4, up: 2.5, fov: 55 }
 const REPLAY_SPEED = 0.5
 const REPLAY_SECONDS = 2.6
 const REPLAY_TAIL = 0.5
-const MATE_TAP = 40
-const MATE_TAP_WIDE = 75
+const MATE_TAP = 45
+const MATE_TAP_WIDE = 85
+const GLANCE = { reach: 1, speed: 1.5 }
 const GOAL_TAP = 26
 const EDGE = 20
 
@@ -69,6 +72,13 @@ function blobShadows(count: number) {
   return mesh
 }
 
+const onIceMesh = (geometry: THREE.BufferGeometry, color: string, opacity: number) => {
+  const mesh = new THREE.Mesh(geometry.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false }))
+  mesh.position.y = 0.02
+  mesh.visible = false
+  return mesh
+}
+
 export class GameStage {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
@@ -80,6 +90,11 @@ export class GameStage {
   private target: THREE.Mesh
   private head = { yaw: 0, pitch: 0, used: false, held: false }
   private match: LiveMatch
+  private finger: { x: number; y: number } | null = null
+  private mark = onIceMesh(new THREE.RingGeometry(0.7, 1.25, 40), '#4ade80', 0.95)
+  private slot: THREE.Mesh
+  private middle: THREE.Mesh
+  private showing: { what: Show; since: number } = { what: null, since: 0 }
   private past: Clip = []
   private clock = 0
   private replay: { clip: Clip; t: number } | null = null
@@ -117,6 +132,11 @@ export class GameStage {
     this.target.rotation.y = Math.PI / 2
     this.target.visible = false
     this.scene.add(this.target)
+    const slot = slotOf(match, match.rules.control === 'attack' ? 'home' : 'away')
+    this.slot = onIceMesh(new THREE.PlaneGeometry(slot.depth, slot.width), '#fde047', 0.35)
+    this.middle = onIceMesh(new THREE.PlaneGeometry(slot.depth * 1.6, 0.22), '#f97316', 0.9)
+    for (const mesh of [this.slot, this.middle]) Object.assign(mesh.position, { x: slot.center.x, z: slot.center.y })
+    this.scene.add(this.slot, this.middle, this.mark)
     this.cam.position.set(0, 20, 24)
   }
 
@@ -149,6 +169,15 @@ export class GameStage {
 
   releaseHead() {
     this.head.held = false
+  }
+
+  hover(at: { x: number; y: number } | null) {
+    this.finger = at
+  }
+
+  show(what: Show) {
+    if (this.showing.what === 'look' && what !== 'look') this.lookAhead()
+    this.showing = { what, since: performance.now() }
   }
 
   lookAhead() {
@@ -259,9 +288,10 @@ export class GameStage {
     }
     let mate: { id: string; d: number } | null = null
     for (const p of this.match.world.players) {
-      if (p.team !== (defending ? 'away' : 'home') || p.role === 'G' || p.id === choice.playerId) continue
-      const s = this.toScreen(p.pos.x, p.pos.y, 0.9)
-      const d = Math.hypot(s.x - x, s.y - y)
+      if (this.match.rules.iceOnly || p.team !== (defending ? 'away' : 'home') || p.role === 'G' || p.id === choice.playerId) continue
+      const s = this.toScreen(p.pos.x, p.pos.y, 0)
+      const top = this.toScreen(p.pos.x, p.pos.y, PLAYER_HEIGHT)
+      const d = distToSegment({ x, y }, s, top)
       if (s.front && (!mate || d < mate.d)) mate = { id: p.id, d }
     }
     if (mate && mate.d < MATE_TAP) return { kind: defending ? 'mark' : 'pass', to: mate.id }
@@ -450,8 +480,22 @@ export class GameStage {
       m.position.set(k.x, height, k.y)
       m.scale.setScalar(this.view === 'player' ? 1.2 : PUCK_SCALE)
     }
+    const aimed = choice && !choice.aiming && this.finger ? this.pick(this.finger.x, this.finger.y) : null
     this.target.visible = !!choice?.nearGoal && !choice.aiming
-    ;(this.target.material as THREE.MeshBasicMaterial).opacity = 0.32 + 0.12 * Math.sin(performance.now() / 180)
+    ;(this.target.material as THREE.MeshBasicMaterial).opacity = (aimed?.kind === 'aim' ? 0.55 : 0.32) + 0.12 * Math.sin(performance.now() / 180)
+    const marked = aimed && (aimed.kind === 'pass' || aimed.kind === 'mark') ? this.level.figs.get(aimed.to) : undefined
+    this.mark.visible = !!marked
+    if (marked) {
+      this.mark.position.set(marked.root.position.x, 0.025, marked.root.position.z)
+      this.mark.scale.setScalar(1 + 0.08 * Math.sin(performance.now() / 140))
+    }
+    const { what, since } = this.showing
+    this.slot.visible = what === 'slot'
+    this.middle.visible = what === 'middle'
+    if (what === 'look' && choice) {
+      this.head.yaw = GLANCE.reach * Math.sin(((performance.now() - since) / 1000) * GLANCE.speed)
+      this.head.used = true
+    }
     const playerView = this.view === 'player'
     let fov = playerView ? PLAYER_CAM.fov : CAM.fov
     if (run) {
@@ -464,10 +508,10 @@ export class GameStage {
     else if (choice && this.head.used) {
       fov = HEAD_CAM.fov
       this.headCamera(choice.playerId)
-    } else if (choice?.nearGoal) {
+    } else if (choice?.nearGoal && !roundSpot(this.match)) {
       fov = AIM_CAM.fov
       this.aimCamera(puck)
-    } else if (playerView && !defending) this.playerCamera(puck, dt)
+    } else if (playerView && !defending && !choice?.nearGoal) this.playerCamera(puck, dt)
     else this.overviewCamera(puck, defending)
     const k = 1 - Math.exp(-(run ? 8 : choice || playerView ? 6 : 3) * dt)
     this.look.lerp(this.wantLook, k)

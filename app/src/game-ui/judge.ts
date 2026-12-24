@@ -1,4 +1,5 @@
 import type { Verdict } from '../game/evaluate'
+import type { LessonStep } from '../game/lesson'
 import { snapshot, type Choice, type LiveMatch, type PendingChoice } from '../game/liveMatch'
 
 export interface Judged {
@@ -12,9 +13,14 @@ export class Judge {
   private id = 0
   private waiting = new Map<number, { situation: LiveMatch; done: (j: Judged) => void }>()
   private situation: LiveMatch | null = null
+  private asked: { id: number; done: (s: LessonStep) => void } | null = null
 
   constructor() {
-    this.worker.onmessage = (e: MessageEvent<{ id: number; verdict: Verdict }>) => {
+    this.worker.onmessage = (e: MessageEvent<{ id: number; verdict: Verdict } | { id: number; step: LessonStep }>) => {
+      if ('step' in e.data) {
+        if (this.asked?.id === e.data.id) this.asked.done(e.data.step)
+        return
+      }
       const w = this.waiting.get(e.data.id)
       this.waiting.delete(e.data.id)
       w?.done({ verdict: e.data.verdict, situation: w.situation })
@@ -35,12 +41,18 @@ export class Judge {
     this.worker.postMessage({ id: this.id, choice })
   }
 
+  lesson(m: LiveMatch, step: number, done: (s: LessonStep) => void) {
+    this.asked = { id: ++this.id, done }
+    this.worker.postMessage({ id: this.id, lesson: snapshot(m), step })
+  }
+
   get busy() {
     return this.waiting.size > 0
   }
 
   forget() {
     this.waiting.clear()
+    this.asked = null
   }
 
   dispose() {

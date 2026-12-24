@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { template } from '../editor/templates'
 import { DT } from '../engine/world'
 import { rulesFor } from './difficulty'
+import { lessonStep } from './lesson'
+import { newProfile, withStars } from './progress'
 import { judge, rate, starsFor } from './evaluate'
 import { advanceMatch, choose, createMatch, restore, snapshot, think, type LiveMatch } from './liveMatch'
 import { attemptEnd, castOf, LEVELS, startAttempt, WORLDS, type Drill } from './worlds'
@@ -10,7 +12,7 @@ const drills = LEVELS.filter((l): l is Drill => l.kind === 'drill')
 
 function begin(id: string, seed = 1) {
   const d = drills.find((l) => l.id === id)!
-  const m = createMatch(template('5v5'), 1, rulesFor(d.difficulty, 3600, { control: d.control, think: d.think }))
+  const m = createMatch(template('5v5'), 1, rulesFor(d.difficulty, 3600, { control: d.control, think: d.think, iceOnly: d.iceOnly }))
   startAttempt(m, d, seed)
   return { m, d }
 }
@@ -21,7 +23,7 @@ function toChoice(m: LiveMatch) {
 }
 
 describe('betyg på valen', () => {
-  const RIGHT: Record<string, string> = { 'v1-1': 'shoot', 'v1-3': 'skate', 'v1-4': 'pass', 'v1-5': 'shoot', 'v1-7': 'shoot', 'v5-2': 'pass' }
+  const RIGHT: Record<string, string> = { 'v1-1': 'shoot', 'v1-3': 'skate', 'v1-4': 'pass', 'v1-5': 'shoot', 'v1-7': 'shoot', 'v5-2': 'pass', 'mitten-tvars-over': 'pass', 'mitten-ratt-kompis': 'pass', 'mitten-fran-hornet': 'pass', 'mitten-kungens-kurva': 'skate' }
   for (const [id, kind] of Object.entries(RIGHT)) {
     it(`${id} har rätt bästa val`, () => {
       const best = [1, 2, 3, 4, 5].map((seed) => rate(toChoice(begin(id, seed).m))[0].choice.kind)
@@ -73,13 +75,21 @@ describe('banorna', () => {
         if (!m.choice || end) continue
         asked++
         const c = m.world.pucks[0].carrierId!
-        choose(m, d.control === 'defend' ? { kind: 'mark', to: c } : d.control === 'goalie' ? { kind: 'skate', to: { x: -24.8, y: 0 } } : m.choice.nearGoal ? { kind: 'shoot', lat: 0.7, z: 0.9 } : { kind: 'skate', to: { x: 18, y: 0 } })
+        choose(m, d.control === 'defend' && !d.iceOnly ? { kind: 'mark', to: c } : d.control !== 'attack' ? { kind: 'skate', to: { x: -24.8, y: 0 } } : m.choice.nearGoal ? { kind: 'shoot', lat: 0.7, z: 0.9 } : { kind: 'skate', to: { x: 18, y: 0 } })
       }
       expect(end).not.toBeNull()
       expect(asked).toBeGreaterThan(0)
       const cast = new Set(castOf(d, m.scenario.settings).players.map((p) => p.id))
       expect(m.world.roster.every((p) => cast.has(p.id))).toBe(true)
     }
+  })
+
+  it('behåller id som sparade stjärnor hänger på', () => {
+    const SAVED = 'v1-1 v1-2 v1-3 v1-4 v1-5 v1-6 v1-7 v1-8 v1-m v2-1 v2-2 v2-3 v2-4 v2-5 v2-6 v2-m v3-1 v3-2 v3-3 v3-4 v3-5 v3-6 v3-m v4-1 v4-2 v4-3 v4-4 v4-5 v4-6 v4-m v5-1 v5-2 v5-3 v5-4 v5-5 v5-6 v5-m v6-1 v6-2 v6-3 v6-4 v6-5 v6-6'.split(' ')
+    const now = new Set(LEVELS.map((l) => l.id))
+    expect(SAVED.filter((id) => !now.has(id))).toEqual([])
+    const p = SAVED.reduce((q, id) => withStars(q, id, 2), newProfile('A', 9))
+    expect(LEVELS.filter((l) => p.stars[l.id]).length).toBe(SAVED.length)
   })
 
   it('har unika id och en match i varje anfallsvärld', () => {
@@ -108,5 +118,34 @@ describe('regler', () => {
       if (m.world.roster.find((p) => p.id === m.world.pucks[0].carrierId)?.team === 'away') lost++
     }
     expect(lost).toBeGreaterThan(0)
+  })
+})
+
+describe('ensam back', () => {
+  it('får bäst betyg för att täcka passningen, inte för att möta puckföraren', () => {
+    for (const seed of [1, 2, 3]) {
+      const s = toChoice(begin('v4-2', seed).m)
+      const options = rate(s)
+      expect(judge(s, options[0].choice, options).text).toMatch(/passningen/)
+      expect(judge(s, { kind: 'mark', to: s.world.pucks[0].carrierId! }, options).stars).toBeLessThan(3)
+    }
+  })
+})
+
+describe('genomgången', () => {
+  it.each(drills.map((d) => [d.id] as const))('%s visar ett spel som slutar bra', (id) => {
+    const { m, d } = begin(id)
+    let end = null
+    let steps = 0
+    for (let i = 0; i < 1500 && !end; i++) {
+      end = attemptEnd(m, d, advanceMatch(m, DT))
+      if (!m.choice || end) continue
+      const step = lessonStep(snapshot(m), steps++)
+      expect(step.texts.length).toBeGreaterThan(0)
+      Object.assign(m, restore(m, step.seed))
+      choose(m, step.choice)
+    }
+    expect(['goal', 'out', 'stopped']).toContain(end)
+    expect(steps).toBeLessThan(7)
   })
 })
