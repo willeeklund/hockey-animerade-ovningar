@@ -60,7 +60,7 @@ const match = (id: string, title: string, difficulty: Difficulty, skaters: 3 | 5
 
 const S = {
   hole: { home: [[18, 4]], away: [[9, 0]], goalie: [24.7, -0.5] },
-  backdoor: { home: [[20, -6], [22.8, 3.8]], away: [[18, -1], [14, 3]] },
+  backdoor: { home: [[20, -6], [24.3, 1.5]], away: [[18, -1], [14, 3]] },
   closed: { home: [[20, -4], [22.8, 3.8]], away: [[22.1, 2.3], [15, -5]], goalie: [25.2, 0.45] },
   two: { home: [[16, -8], [22, 4], [14, 7]], away: [[19.5, -7.5], [15, 5]] },
 } satisfies Record<string, Setup>
