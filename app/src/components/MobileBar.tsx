@@ -1,3 +1,4 @@
+import { CONFIG } from '../config'
 import { deckLabels } from '../editor/overview'
 import { passScenarios } from '../editor/router'
 import { useEditor } from '../editor/store'
@@ -27,6 +28,9 @@ export function MobileBar() {
           </option>
         ))}
       </select>
+      <a className="mobile-game" href={CONFIG.gameUrl}>
+        Spela
+      </a>
     </div>
   )
 }

@@ -173,6 +173,7 @@ export function App() {
           </button>
         </div>
       )}
+      {page === 'home' && <ToDrills />}
       {page === 'levels' && <Ladder profile={profile} next={next} onPlay={playLevel} />}
       {page === 'match' && (
         <div className="setup">
@@ -206,6 +207,15 @@ export function App() {
       )}
       {page === 'player' && <PlayerCard profile={profile} level={level} speak={saved.speak} onSpeak={(speak) => setSaved((s) => ({ ...s, speak }))} onChange={update} onSwitch={() => setPage('profiles')} />}
     </main>
+  )
+}
+
+function ToDrills() {
+  if (import.meta.env.MODE === 'ipad') return null
+  return (
+    <a className="to-drills" href="../">
+      ◀ Till övningarna
+    </a>
   )
 }
 
@@ -433,6 +443,7 @@ function Profiles({ profiles, onPick, onNew }: { profiles: Profile[]; onPick: (i
           Börja spela
         </button>
       </form>
+      <ToDrills />
     </main>
   )
 }
