@@ -2,7 +2,7 @@ import { createWorld, step } from '../engine/simulate'
 import { shotResult, type ShotResult } from '../engine/duelPlay'
 import { GOAL_HEIGHT } from '../engine/netView'
 import { add, dist, distToSegment, dot, fromAngle, mul, mulberry32, norm, sub, wrapAngle } from '../engine/vec'
-import { DT, playerById, SHOT_SPEED, STICK_REACH, type Boost, type PlayerRt, type World } from '../engine/world'
+import { DT, playerById, SHOT_SPEED, STICK_REACH, type Boost, type DefenceStyle, type PlayerRt, type World } from '../engine/world'
 import { attackSide, goalAcross, goalNormal, goalPoint, nearestGoal, RINK } from '../model/rink'
 import type { Action, Frame, Goal, Scenario, SimEvent, Team, Vec } from '../model/types'
 
@@ -22,11 +22,12 @@ const PUCK_HEIGHT = 0.04
 const DEFEND_EVERY = 1.6
 const GOALIE_EVERY = 1.1
 const GOALIE_HOLD = 1.2
+const GOALIE_NEAR = 13
 const START_SPEED = 3.5
 const COAST_ROOM = 9
 const SEAL = { from: 48, full: 63, most: 0.85, side: 0.25 }
 const SLOT = { depth: 7, width: 9 }
-const ROUND = { from: 4.5, wide: 1.6, to: 3.5, behind: 1.9, spot: { depth: 1.3, lateral: 3 } }
+const ROUND = { from: 4.5, wide: 2.8, to: 3.5, behind: 1.9, spot: { depth: 1.3, lateral: 3 } }
 
 export type Control = 'attack' | 'defend' | 'goalie'
 
@@ -38,10 +39,11 @@ export interface Rules {
   think: number | null
   suddenDeath: boolean
   iceOnly?: boolean
-  looseRivals?: boolean
+  start?: Record<Team, number>
+  rivals: DefenceStyle
 }
 
-export const PLAIN_RULES: Rules = { seconds: MATCH_SECONDS, control: 'attack', boost: {}, save: 0, think: null, suddenDeath: false }
+export const PLAIN_RULES: Rules = { seconds: MATCH_SECONDS, control: 'attack', boost: {}, save: 0, think: null, suddenDeath: false, rivals: 'cover' }
 
 export type Outcome = ShotResult | 'block'
 
@@ -101,13 +103,13 @@ const bodies = (w: World) => new Map<string, Body>([...w.roster.map((p) => [p.id
 function faceOff(m: LiveMatch) {
   m.world = createWorld({ ...m.scenario, settings: { ...m.scenario.settings, autonomous: true, seed: m.seed++ } })
   m.world.boost = m.rules.boost
-  m.world.cover = { home: true, away: !m.rules.looseRivals }
+  m.world.defence = { home: 'cover', away: m.rules.rivals }
   m.prev = bodies(m.world)
   Object.assign(m, { chosenAt: -SECONDS_BETWEEN, passedTo: null, arrived: null, aim: null, flight: null, outcome: null })
 }
 
 export function createMatch(scenario: Scenario, seed = 1, rules: Rules = PLAIN_RULES): LiveMatch {
-  const m = { scenario, rules, late: 0, seed, clock: rules.seconds, score: { home: 0, away: 0 }, goalPause: 0, carry: 0, over: false, auto: false, choice: null, choices: 0, lastShot: null } as LiveMatch
+  const m = { scenario, rules, late: 0, seed, clock: rules.seconds, score: rules.start ? { ...rules.start } : { home: 0, away: 0 }, goalPause: 0, carry: 0, over: false, auto: false, choice: null, choices: 0, lastShot: null } as LiveMatch
   faceOff(m)
   return m
 }
@@ -192,6 +194,7 @@ function findStop(m: LiveMatch): PendingChoice | null {
   const goalie = m.rules.control === 'goalie'
   const carrier = playerById(w, w.pucks[0].carrierId)
   if (!carrier || carrier.team === 'home' || carrier.role === 'G') return null
+  if (goalie && dist(carrier.pos, attackedGoal(m, 'away').pos) > GOALIE_NEAR && m.rules.seconds <= MATCH_SECONDS) return null
   if (m.chosenAt >= 0 && w.t - m.chosenAt < (goalie ? GOALIE_EVERY : DEFEND_EVERY)) return null
   const me = w.players.find((p) => (goalie ? p.team === 'home' && p.role === 'G' : p.id === MY_DEFENDER))
   return me ? { playerId: me.id, nearGoal: false, aiming: false, left: m.rules.think } : null
@@ -371,7 +374,7 @@ export function stepMatch(m: LiveMatch): SimEvent[] {
   m.prev = bodies(w)
   const seen = w.events.length
   if (m.flight && willStop(m, m.flight)) endFlight(m, m.flight)
-  const mine = m.auto ? undefined : myCarrier(w)
+  const mine = m.auto || m.rules.control !== 'attack' ? undefined : myCarrier(w)
   if (mine) mine.lastDecision = w.t
   step(w)
   m.clock = Math.max(0, m.clock - DT)

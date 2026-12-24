@@ -1,6 +1,7 @@
 import type { Choice, LiveMatch } from './liveMatch'
 import { lessonStep } from './lesson'
-import { judge, rate, type Option } from './evaluate'
+import { judge, rate } from './evaluate'
+import type { Option } from './roles/role'
 
 export type Ask = { id: number; situation: LiveMatch } | { id: number; choice: Choice } | { id: number; lesson: LiveMatch; step: number }
 

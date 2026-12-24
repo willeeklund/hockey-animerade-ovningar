@@ -49,6 +49,29 @@ body,
   font-weight: 800;
 }
 
+.team .crest {
+  height: 1.7em;
+  margin: -4px 6px -4px -4px;
+  vertical-align: middle;
+}
+
+.club .crest {
+  display: block;
+  height: 52px;
+  margin: 6px auto 2px;
+}
+
+.scoreboard > small {
+  font-size: 0.6em;
+  opacity: 0.8;
+}
+
+.row button small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .picker {
   display: grid;
   gap: 16px;

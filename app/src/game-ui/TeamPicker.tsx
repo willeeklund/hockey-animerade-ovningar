@@ -1,6 +1,7 @@
 import { CLUBS, jerseys, type Matchup } from '../game/teams'
 import { TEAM_COLORS } from '../model/rink'
 import type { Team } from '../model/types'
+import { Crest } from './Crest'
 
 const ROWS: { team: Team; label: string }[] = [
   { team: 'home', label: 'Ditt lag' },
@@ -19,6 +20,7 @@ export function TeamPicker({ matchup, onChange }: { matchup: Matchup; onChange: 
               const color = TEAM_COLORS[jerseys(matchup)[team]]
               return (
                 <button key={c.id} className="club" aria-pressed={chosen} style={chosen ? { background: color.fill, color: color.ink } : undefined} onClick={() => onChange({ ...matchup, [team]: c.id })}>
+                  <Crest club={c.id} ink={chosen ? color.ink : '#fff'} />
                   {c.name}
                 </button>
               )

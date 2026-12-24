@@ -61,9 +61,11 @@ export interface Boost {
   poke: number
 }
 
+export type DefenceStyle = 'man' | 'cover'
+
 export interface World {
   boost?: Partial<Record<Team, Boost>>
-  cover?: Partial<Record<Team, boolean>>
+  defence?: Partial<Record<Team, DefenceStyle>>
   t: number
   players: PlayerRt[]
   roster: PlayerRt[]

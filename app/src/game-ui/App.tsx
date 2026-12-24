@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DIFFICULTIES, type Difficulty } from '../game/difficulty'
-import type { Skill, Stars as StarCount } from '../game/evaluate'
-import { levelOf, MAX_LEVEL, newProfile, nextLevel, SKILL_NAMES, titleOf, unlockedBetween, UNLOCKS, withChoice, withStars, xpFor, type Celebration, type Profile } from '../game/progress'
+import type { Skill, Stars as StarCount } from '../game/roles/role'
+import { levelOf, MAX_LEVEL, newProfile, nextLevel, SKILL_NAMES, starCount, titleOf, unlockedBetween, UNLOCKS, withChoice, withStars, xpFor, type Celebration, type Profile } from '../game/progress'
 import { CLUBS, clubOf, CUP_TEAMS, type CupKind, type Matchup } from '../game/teams'
 import { champion, isPlayoff, myMatch, newCup, othersToPlay, ROUND_NAMES, setScore, table, type Cup, type Score } from '../game/tournament'
-import { LEVELS, WORLDS, type LevelDef } from '../game/worlds'
+import { LEVELS, WORLDS, type LevelDef } from '../game/levels'
+import { Crest } from './Crest'
 import { GameScreen } from './GameScreen'
 import { readMatchup, writeMatchup } from './matchupStorage'
 import type { MatchResult, Session } from './session'
@@ -25,7 +26,7 @@ const CUP_NAMES: Record<CupKind, string> = { club: 'Klubbcupen', vm: 'VM' }
 function sessionFor(l: LevelDef, home: string): Session {
   const away = l.kind === 'match' ? (CLUBS.find((c) => c.strength === l.difficulty && c.id !== home) ?? CLUBS.find((c) => c.id !== home)!) : CLUBS.find((c) => c.id !== home)!
   const matchup = { home, away: away.id }
-  return l.kind === 'drill' ? { kind: 'drill', matchup, drill: l } : { kind: 'match', title: l.title, matchup, difficulty: l.difficulty, skaters: l.skaters, seconds: l.seconds, levelId: l.id }
+  return l.kind === 'drill' ? { kind: 'drill', matchup, drill: l } : { kind: 'match', title: l.title, matchup, difficulty: l.difficulty, skaters: l.skaters, seconds: l.seconds, control: l.control, start: l.start, goal: l.goal, levelId: l.id }
 }
 
 export function App() {
@@ -109,6 +110,7 @@ export function App() {
 
   const playLevel = (l: LevelDef) => play(sessionFor(l, matchup.home))
   const next = nextLevel(profile)
+  const total = starCount(profile)
 
   if (game) {
     const s = game.session
@@ -165,7 +167,7 @@ export function App() {
           <button className="card" onClick={() => setPage('levels')}>
             <strong>Trappan</strong>
             <span>
-              {Object.values(profile.stars).reduce((a, b) => a + b, 0)} av {LEVELS.length * 3} stjärnor. Välj vilken situation du vill.
+              {total.have} av {total.of} stjärnor. Välj vilken situation du vill.
             </span>
           </button>
           <button className="card" onClick={() => setPage('match')}>
@@ -225,13 +227,14 @@ function ToDrills() {
   )
 }
 
-function Choices<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; name: string; hint?: string }[]; onChange: (v: T) => void }) {
+function Choices<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; name: string; hint?: string; crest?: string }[]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label}>
       <h2>{label}</h2>
       <div className="clubs">
         {options.map((o) => (
           <button key={o.value} className={o.value === value ? 'club on' : 'club'} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+            {o.crest && <Crest club={o.crest} ink={o.value === value ? '#111' : '#fff'} />}
             {o.name}
             {o.hint && <small>{o.hint}</small>}
           </button>
@@ -280,7 +283,7 @@ function CupPage({ cup, home, onStart, onDrop, onPlay }: { cup: Cup | null; home
     return (
       <div className="setup">
         <Choices label="Turnering" value={kind} options={(['club', 'vm'] as const).map((k) => ({ value: k, name: CUP_NAMES[k] }))} onChange={setKind} />
-        <Choices label="Ditt lag" value={mine[kind]} options={CUP_TEAMS[kind].map((c) => ({ value: c.id, name: c.name }))} onChange={(id) => setMine({ ...mine, [kind]: id })} />
+        <Choices label="Ditt lag" value={mine[kind]} options={CUP_TEAMS[kind].map((c) => ({ value: c.id, name: c.name, crest: c.id }))} onChange={(id) => setMine({ ...mine, [kind]: id })} />
         <button className="big" onClick={() => onStart(kind, mine[kind])}>
           Starta turneringen
         </button>

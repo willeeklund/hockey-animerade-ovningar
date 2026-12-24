@@ -1,6 +1,6 @@
-import type { Skill, Stars } from './evaluate'
+import type { Skill, Stars } from './roles/role'
 import type { Cup } from './tournament'
-import { LEVELS, type LevelDef } from './worlds'
+import { LEVELS, type LevelDef } from './levels'
 
 export type Celebration = 'plain' | 'confetti' | 'gold' | 'rainbow'
 
@@ -84,6 +84,12 @@ export const average = (stars: number[]) => (stars.length ? stars.reduce((a, b) 
 export const drillStars = (avg: number): Stars => (avg >= 2.6 ? 3 : avg >= 2 ? 2 : 1)
 
 export const matchStars = (won: boolean, avg: number) => (!won ? 0 : avg >= 2.5 ? 3 : avg >= 2.1 ? 2 : 1)
+
+export function starCount(p: Profile) {
+  const now = new Set(LEVELS.map((l) => l.id))
+  const retired = Object.keys(p.stars).filter((id) => !now.has(id)).length
+  return { have: Object.values(p.stars).reduce((a, b) => a + b, 0), of: (now.size + retired) * 3 }
+}
 
 export const nextLevel = (p: Profile): LevelDef => LEVELS.find((l) => !p.stars[l.id]) ?? LEVELS.find((l) => p.stars[l.id] < 3) ?? LEVELS[0]
 

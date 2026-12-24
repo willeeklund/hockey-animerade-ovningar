@@ -10,12 +10,12 @@ export const DIFFICULTIES: Record<Difficulty, { name: string; hint: string; spee
 
 export function rulesFor(d: Difficulty, seconds: number, extra: { control?: Control; suddenDeath?: boolean; think?: number | null; iceOnly?: boolean } = {}): Rules {
   const { speed, poke, save, think } = DIFFICULTIES[d]
-  return { seconds, control: extra.control ?? 'attack', boost: { away: { speed, poke } }, save, think: extra.think === undefined ? think : extra.think, suddenDeath: !!extra.suddenDeath, iceOnly: extra.iceOnly, looseRivals: d === 'easy' }
+  return { seconds, control: extra.control ?? 'attack', boost: { away: { speed, poke } }, save, think: extra.think === undefined ? think : extra.think, suddenDeath: !!extra.suddenDeath, iceOnly: extra.iceOnly, rivals: d === 'easy' ? 'man' : 'cover' }
 }
 
 const ZONE_GOALS = 0.6
 
-export function matchRules(d: Difficulty, seconds: number, skaters: 3 | 5, suddenDeath?: boolean): Rules {
-  const rules = rulesFor(d, seconds, { suddenDeath })
+export function matchRules(d: Difficulty, seconds: number, skaters: 3 | 5, extra: { suddenDeath?: boolean; control?: Control; start?: Rules['start'] } = {}): Rules {
+  const rules = { ...rulesFor(d, seconds, extra), start: extra.start }
   return skaters === 5 ? rules : { ...rules, save: 1 - (1 - rules.save) * ZONE_GOALS }
 }

@@ -4,9 +4,9 @@ import { distToSegment } from '../engine/vec'
 import { clampToField, fieldOf, goalAcross, goalNormal, RINK } from '../model/rink'
 import type { Frame, Scenario, SimEvent, Vec } from '../model/types'
 import { AIM_LIMIT, attackedGoal, matchFrame, puckHeight, roundSpot, slotOf, type Choice, type LiveMatch } from '../game/liveMatch'
-import type { Show } from '../game/lesson'
+import type { Show } from '../game/roles/role'
 import type { Reaction } from '../view3d/figures'
-import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupRenderer, sportOf, type Gear, type Level } from '../view3d/level'
+import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupRenderer, sportOf, type Crests, type Gear, type Level } from '../view3d/level'
 
 export type Quality = 'full' | 'light'
 export type Pick = Choice | { kind: 'aim' } | { kind: 'back' }
@@ -107,7 +107,7 @@ export class GameStage {
   private followed: string | null = null
   private facing = new THREE.Vector2(1, 0)
 
-  constructor(canvas: HTMLCanvasElement, match: LiveMatch, cast: Scenario, onLost: () => void, gear: Gear = {}) {
+  constructor(canvas: HTMLCanvasElement, match: LiveMatch, cast: Scenario, onLost: () => void, gear: Gear = {}, crests: Crests = {}) {
     this.match = match
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     setupRenderer(this.renderer)
@@ -117,7 +117,7 @@ export class GameStage {
     })
     canvas.addEventListener('webglcontextrestored', () => this.setQuality(this.quality))
     iceAtmosphere(this.scene, this.renderer)
-    this.level = buildLevel(cast, this.renderer.capabilities.getMaxAnisotropy(), gear)
+    this.level = buildLevel(cast, this.renderer.capabilities.getMaxAnisotropy(), gear, crests)
     fitShadow(this.level, fieldOf(match.scenario.settings))
     this.scene.add(this.level.group)
     this.blobs = blobShadows(cast.players.length)
@@ -376,12 +376,12 @@ export class GameStage {
     const forward = attackedGoal(this.match).pos
     const skaters = this.match.world.players
     const spot = (p: Vec, within: number) => ({ pos: p, within, points: this.tall(p) })
-    const goals = this.match.world.goals.map((g) => ({ pos: g.pos, within: SEEN.goal, points: this.mouth(g.pos) }))
+    const goals = this.match.world.goals.filter((g) => !defending || g.pos.x === own.x).map((g) => ({ pos: g.pos, within: SEEN.goal, points: this.mouth(g.pos) }))
     let extra: THREE.Vector3[][]
     if (choice) {
       const targets = skaters.filter((p) => p.role !== 'G' && p.id !== choice.playerId && p.team === (defending ? 'away' : 'home'))
       const ahead = (p: Vec) => defending || (p.x - puck.x) * Math.sign(forward.x) > -SEEN.back
-      const rest = skaters.filter((p) => !targets.includes(p))
+      const rest = skaters.filter((p) => !targets.includes(p) && !(defending && p.role === 'G' && p.team === 'away'))
       extra = [
         ...this.nearestFirst(puck, targets.filter((p) => ahead(p.pos)).map((p) => spot(p.pos, SEEN.mate))),
         ...this.nearestFirst(puck, [...goals, ...rest.map((p) => spot(p.pos, SEEN.rival))]),

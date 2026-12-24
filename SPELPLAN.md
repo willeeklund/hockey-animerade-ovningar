@@ -14,21 +14,27 @@ Spelet skrivs i TypeScript på samma motor, botar och 3D-arena som träningsappe
 - Vy ovanifrån eller från spelarens perspektiv.
 - Välj ditt lag och motståndare: IK Göta, SDE, Brinken och Järfälla.
 - Knappen "Testa grafiken" mäter bildflyt och beräkningstid.
-- **Kvar:** prova på den riktiga iPaden.
 
 ### Varv 2: Valen betyder något (byggt)
 - Ett till tre stjärnor och en kort förklaring efter varje val. Efter ett svagt val i en bana: gör om samma läge eller se det bästa valet.
 - Motstånd i tre nivåer: Lätt, Lagom (10 sekunder per val) och Tufft (5 sekunder). Motståndarna kan nu bryta passningar.
-- Trappan: 43 steg i sex världar. Alla är öppna, och trappan pekar ut nästa.
+- Trappan: 52 steg i sju världar. Alla är öppna, och trappan pekar ut nästa.
 - Försvar och målvakt som egna världar.
 - Level, spelarkort, upplåsningar och flera spelare på samma iPad.
 - Turnering med åtta lag, som klubbcup eller VM. Slutspel avgörs med sudden death.
 - Repris från målvaktens håll, slow motion vid skott, målfirande och upplästa tips.
+
+### Varv 3: Mer spel, mindre övning (byggt)
+- Zonspel, 3 mot 3 i en zon, som egen storlek. De lägre nivåerna spelas där.
+- Ny värld: Passa över mittlinjen, med Kungens kurva som bana 7.4.
+- Varje bana har flera lägen med egna namn. Man möter alla innan något kommer tillbaka spegelvänt.
+- Stjärnor direkt efter varje försök, och den rekommenderade taktiken med förklaring går alltid att se.
+- Matcher med uppdrag: Sista minuten (3.6), Håll ledningen (5.6) och Match i målet (6.6).
+- Lagens märken på tröjorna, resultattavlan och lagvalet.
 - **Kvar:** låta spelaren prova och justera svårigheten.
 
 ### Idéer som väntar
 - 2D som reserv, om Lätt grafik inte räcker på iPaden
-- Mindre plan för 3 mot 3
 - Innebandy
 
 
@@ -67,7 +73,7 @@ Motorn kan alltså redan skilja bra val från dåliga. Vi behöver inte skriva e
 
 ## 2. Banor, matcher och turnering
 
-Första världen har åtta banor och de andra sex. Alla utom målvaktsvärlden slutar med en match. Inget är låst, så man väljer själv vilken situation man vill spela.
+Alla världar slutar med en match. Inget är låst, så man väljer själv vilken situation man vill spela.
 
 | Värld | Vad man lär sig | Typ av val |
 |---|---|---|
@@ -76,9 +82,10 @@ Första världen har åtta banor och de andra sex. Alla utom målvaktsvärlden s
 | 3. Överläge | 2 mot 1 och 3 mot 2, dra till sig backen | Åk, passa eller skjut i två steg |
 | 4. Försvara | Målsidan, lagom avstånd, täcka passningen | Peka var du ska stå |
 | 5. Vänd spelet | Uppspel, press, första passningen | Flera snabba val i rad |
-| Bonus: Målvakt | Gå ut och täcka vinkeln | Placera målvakten |
+| 6. Målvakt | Gå ut och täcka vinkeln | Placera målvakten |
+| 7. Passa över mittlinjen | Flytta målvakten i sidled före skottet | Passa tvärs över, åk runt målet |
 
-Försvarsvärlden utgår från principerna i [MARKERING.md](MARKERING.md). Bonusvärlden bygger på det som redan finns i 3D-läget.
+Försvarsvärlden utgår från principerna i [MARKERING.md](MARKERING.md). Målvaktsvärlden bygger på det som redan finns i 3D-läget.
 
 ### Värld 1, bana för bana
 
@@ -102,9 +109,7 @@ Bana 4 och 5 hör ihop. Barnet ska läsa läget och inte lära sig att passning 
 
 ### Turnering
 
-Åtta lag, tre gruppmatcher, semifinal och final. Lagen har olika spelstil och svårighetsgrad. De andra matcherna spelas av motorn i bakgrunden, så tabellen är på riktigt. Slutspelsmatcher avgörs med sudden death. Vi använder lagens namn och färger men inte klubbmärken.
-
-Idé: spela VM, med de vanliga landslagen att välja mellan.
+Åtta lag, tre gruppmatcher, semifinal och final. Lagen har olika spelstil och svårighetsgrad. De andra matcherna spelas av motorn i bakgrunden, så tabellen är på riktigt. Slutspelsmatcher avgörs med sudden death. Man kan spela klubbcupen eller VM. Märkena på tröjorna är egna, förenklade teckningar i `view3d/crests.ts`. Klubbarnas märken tillhör klubbarna.
 
 ### Din spelare
 
@@ -116,52 +121,42 @@ Idé: spela VM, med de vanliga landslagen att välja mellan.
 
 ## 3. Teknisk lösning
 
-### Tänkt uppdelning
-
-Filerna läggs till när ett varv behöver dem.
+### Uppdelning
 
 ```
 app/
-  index.html            träningsappen, som i dag
+  index.html            träningsappen
   spel/index.html       spelet, egen startsida
   src/
-    engine/  model/     delas av båda
-    view3d/             delas av båda
-    components/ editor/ bara träningsappen
-    game/
-      choices.ts        ett val blir instruktioner till motorn
-      evaluate.ts       provspelar valen och sätter betyg
-      moments.ts        hittar lägen att frysa i en match
-      match.ts          klocka, tekningar, mål och resultat
+    engine/             fysik och regler, delas av båda
+      brain/            botarnas beslut: puckförare, stöd, försvar, målvakt
+    view3d/             arena, figurer och märken, delas av båda
+    game/               spelets regler, utan React
+      levels/           en fil per värld, plus det som bygger upp lägena
+      roles/            anfall, försvar och målvakt: val, betyg, råd och lektion
+      chance.ts         provspelar ett val och räknar målchansen
+      liveMatch.ts      klocka, frysningar, mål och resultat
       tournament.ts     grupp, slutspel och tabell
       progress.ts       profiler, stjärnor, level och sparande
-      evaluator.worker.ts
-    game-ui/            karta, bana, match, turnering, spelarkort, 2D- och 3D-scen
-spel/banor/*.json       banorna, som data
+    game-ui/            skärmarna
 ipad/                   Xcode-projektet
 ```
 
-`game/` är ren TypeScript utan React och testas i Vitest, precis som motorn. `game/` och `game-ui/` får inte importera från `editor/` eller `components/`. Undantaget är startuppställningarna, som i dag hämtas från `editor/templates`.
+`game/` testas i Vitest, precis som motorn. `game/` och `game-ui/` får inte importera från `editor/` eller `components/`. Undantaget är startuppställningarna, som hämtas från `editor/templates`.
 
-### En bana är data
+### Var man bygger vidare
 
-```ts
-interface Level {
-  id: string
-  world: string
-  title: string
-  scenario: Scenario
-  playerId: string
-  freezeAt: number
-  choices: ('shoot' | 'pass' | 'skate')[]
-  thinkSeconds?: number
-  lesson: { good: string; tryAgain: string }
-}
-```
+| Jag vill | Ändra här |
+|---|---|
+| Lägga till en bana eller ett läge | Världens fil i `game/levels/` |
+| Lägga till ett försvarssätt | `STYLES` i `engine/brain/defence.ts` |
+| Ändra hur medspelare gör sig spelbara | `engine/brain/support.ts` |
+| Ändra stjärnor, råd eller förklaringar | Rollens fil i `game/roles/` |
+| Lägga till en ny roll | En ny fil i `game/roles/`, som följer `Role` i `role.ts` |
 
-`Scenario` är samma format som övningarna i `ovningar/`. En bana kan ritas i träningsappen och sedan få sin frysning och text.
+Stjärnor sparas på banans `id`. Ändra aldrig ett `id` på en bana som har varit ute. Stjärnor från borttagna banor räknas fortfarande.
 
-Barnets val blir en ny **runda** vid frysningen. Rundor finns redan i motorn: läget bevaras och spelarna får nya instruktioner.
+Testerna spelar igenom varje läge och kontrollerar att det finns ett bra och ett sämre val, och att den rekommenderade taktiken går att visa.
 
 ### Så betygsätts ett val
 
@@ -227,7 +222,7 @@ Två följder för bygget:
 - **Exakt samma förlopp kan inte garanteras på olika enheter.** Banorna får inte hänga på ett visst frö. Bästa valet måste vinna med minst 15 procentenheter, räknat över många frön, annars stoppas banan i testerna.
 - **3 mot 3 behöver tätare försvar eller bättre målvakter** innan det blir en bra match.
 
-**Inte provat:** någonting på en riktig iPad. Alla tider ovan är från en Mac, och en gammal iPad är betydligt långsammare. Bildflyt i 3D och beräkningstid där är den största osäkerheten.
+Alla tider ovan är från en Mac. Spelet har körts på den gamla iPaden, men bildflytet hackade i en tidig version och är inte uppmätt där sedan dess.
 
 ## 5. Risker
 

@@ -4,7 +4,7 @@ import { template } from '../editor/templates'
 import { advanceMatch, createMatch, PLAIN_RULES } from './liveMatch'
 import { levelOf, MAX_LEVEL, newProfile, nextLevel, withChoice, withStars, xpFor } from './progress'
 import { champion, isPlayoff, myMatch, newCup, playByBots, setScore, table, type Cup } from './tournament'
-import { LEVELS } from './worlds'
+import { LEVELS } from './levels'
 
 function playAll(cup: Cup, mine: [number, number]) {
   for (let i = 0; i < 40 && !champion(cup); i++) {

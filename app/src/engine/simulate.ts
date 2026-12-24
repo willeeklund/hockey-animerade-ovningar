@@ -1,6 +1,6 @@
 import { clampToField, fieldOf, goalNormal, goalsOf, nearestGoal, RINK } from '../model/rink'
 import type { Action, Frame, Round, Scenario, SimEvent, Vec } from '../model/types'
-import { attackGoalRef, botDecision, markIntent, focusPuck, goalieIntent, guardGoal, keepAway, type BotAct, type GoalRef } from './ai'
+import { attackGoalRef, botDecision, markIntent, focusPuck, goalieIntent, guardGoal, keepAway, type BotAct, type GoalRef } from './brain'
 import { detectOffside, keepOnside } from './offside'
 import { avoidWalls, bounceOffWalls, buildWalls, goalWalls, mergeWalls } from './walls'
 import { avoidCones, separate, stepPlayer } from './kinematics'

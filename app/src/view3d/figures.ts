@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { GOALIE_BOXES } from '../engine/netView'
+import { crestCanvas } from './crests'
 
 export interface Kit {
   jersey: string
   stick?: string
   mask?: string
+  crest?: string
   ink: string
 }
 
@@ -21,6 +23,7 @@ function mat(color: string, opts: THREE.MeshStandardMaterialParameters = {}) {
 }
 
 const numberTextures = new Map<string, THREE.Texture>()
+const crestTextures = new Map<string, THREE.Texture>()
 function numberTexture(label: string, kit: Kit) {
   const key = `${label}|${kit.jersey}|${kit.ink}`
   let t = numberTextures.get(key)
@@ -43,6 +46,27 @@ function numberTexture(label: string, kit: Kit) {
   t.colorSpace = THREE.SRGBColorSpace
   numberTextures.set(key, t)
   return t
+}
+
+const CREST = { width: 0.36, segments: 12 }
+
+function buildCrest(kit: Kit, radius: number, depth: number) {
+  const canvas = kit.crest ? crestCanvas(kit.crest, kit.ink === '#fff') : null
+  if (!canvas) return null
+  const key = `${kit.crest}|${kit.ink}`
+  let map = crestTextures.get(key)
+  if (!map) {
+    map = new THREE.CanvasTexture(canvas)
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = 4
+    map.userData.shared = true
+    crestTextures.set(key, map)
+  }
+  const geometry = new THREE.PlaneGeometry(CREST.width, CREST.width, CREST.segments, 1).rotateY(Math.PI / 2)
+  const at = geometry.getAttribute('position')
+  for (let i = 0; i < at.count; i++) at.setX(i, radius * depth * Math.sqrt(1 - Math.min(1, at.getZ(i) / radius) ** 2) + 0.006)
+  geometry.computeVertexNormals()
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, roughness: 0.75, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }))
 }
 
 function box(w: number, h: number, d: number, m: THREE.Material, r = 0.03) {
@@ -224,6 +248,11 @@ export function buildSkater(label: string, kit: Kit, opts: { coach?: boolean } =
     head.add(mask)
   }
   torso.add(shorts, stripe, shirt, hem1, shoulders, back, neck, head)
+  const crest = buildCrest(kit, 0.226, 0.68)
+  if (crest) {
+    crest.position.y = 0.41
+    torso.add(crest)
+  }
 
   const stick = new THREE.Group()
   const shaft = limb(0.016, stickMat)
@@ -422,6 +451,12 @@ export function buildGoalie(label: string, kit: Kit): Figure {
   head.add(mask, stripe, bars, chin, neckGuard)
   torso.add(chest, hem, caps, num, head)
   firstPerson.push(chest, hem, caps, num, head)
+  const crest = buildCrest(kit, 0.302, 0.62)
+  if (crest) {
+    crest.position.copy(bodyAt)
+    torso.add(crest)
+    firstPerson.push(crest)
+  }
 
   const [gf, gl, gu] = size('glove')
   const glove = new THREE.Group()

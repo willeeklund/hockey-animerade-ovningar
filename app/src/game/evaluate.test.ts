@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { template } from '../editor/templates'
 import { DT } from '../engine/world'
-import { rulesFor } from './difficulty'
+import { matchRules, rulesFor } from './difficulty'
 import { lessonStep } from './lesson'
-import { newProfile, withStars } from './progress'
-import { judge, rate, starsFor } from './evaluate'
-import { advanceMatch, choose, createMatch, restore, snapshot, think, type LiveMatch } from './liveMatch'
-import { attemptEnd, castOf, LEVELS, startAttempt, WORLDS, type Drill } from './worlds'
+import { newProfile, starCount, withStars } from './progress'
+import { judge, rate } from './evaluate'
+import { roleOf } from './roles'
+import { attack } from './roles/attack'
+import { advanceMatch, attackedGoal, choose, createMatch, restore, snapshot, think, type LiveMatch } from './liveMatch'
+import { attemptEnd, castOf, LEVELS, lineup, startAttempt, WORLDS, type Drill, type MatchLevel } from './levels'
 
 const drills = LEVELS.filter((l): l is Drill => l.kind === 'drill')
 
@@ -58,15 +60,15 @@ describe('betyg på valen', () => {
   })
 
   it('jämför med det bästa valet', () => {
-    expect(starsFor('attack', 0.6, 0.62)).toBe(3)
-    expect(starsFor('attack', 0.3, 0.6)).toBe(2)
-    expect(starsFor('attack', 0.02, 0.6)).toBe(1)
+    expect(attack.stars(0.6, 0.62)).toBe(3)
+    expect(attack.stars(0.3, 0.6)).toBe(2)
+    expect(attack.stars(0.02, 0.6)).toBe(1)
   })
 })
 
 describe('banorna', () => {
   it.each(drills.map((d) => [d.id, d.title] as const))('%s %s går att spela klart', (id) => {
-    for (const seed of [1, 2]) {
+    for (const seed of drills.find((l) => l.id === id)!.setups.map((_, i) => i + 1)) {
       const { m, d } = begin(id, seed)
       let end = null
       let asked = 0
@@ -84,17 +86,59 @@ describe('banorna', () => {
     }
   })
 
-  it('behåller id som sparade stjärnor hänger på', () => {
+  it('behåller sparade stjärnor, även för banor som är borttagna', () => {
     const SAVED = 'v1-1 v1-2 v1-3 v1-4 v1-5 v1-6 v1-7 v1-8 v1-m v2-1 v2-2 v2-3 v2-4 v2-5 v2-6 v2-m v3-1 v3-2 v3-3 v3-4 v3-5 v3-6 v3-m v4-1 v4-2 v4-3 v4-4 v4-5 v4-6 v4-m v5-1 v5-2 v5-3 v5-4 v5-5 v5-6 v5-m v6-1 v6-2 v6-3 v6-4 v6-5 v6-6'.split(' ')
+    const RETIRED = ['v3-3', 'v5-4', 'v6-2']
     const now = new Set(LEVELS.map((l) => l.id))
-    expect(SAVED.filter((id) => !now.has(id))).toEqual([])
+    expect(SAVED.filter((id) => !now.has(id))).toEqual(RETIRED)
     const p = SAVED.reduce((q, id) => withStars(q, id, 2), newProfile('A', 9))
-    expect(LEVELS.filter((l) => p.stars[l.id]).length).toBe(SAVED.length)
+    expect(starCount(p)).toEqual({ have: SAVED.length * 2, of: (LEVELS.length + RETIRED.length) * 3 })
+  })
+
+  it('har flera olika lägen på varje bana', () => {
+    for (const d of drills) {
+      expect(d.setups.length).toBeGreaterThan(1)
+      expect(new Set(d.setups.map((s) => s.name)).size).toBe(d.setups.length)
+    }
+    const shapes = drills.filter((d) => d.id !== 'v1-8').flatMap((d) => d.setups.map((s) => JSON.stringify([d.control, s.home, s.away].map((x) => (Array.isArray(x) ? x.map(([a, b]) => [a, Math.abs(Number(b))]) : x)))))
+    expect(shapes.length - new Set(shapes).size).toBeLessThanOrEqual(2)
   })
 
   it('har unika id och en match i varje anfallsvärld', () => {
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length)
-    for (const w of WORLDS.slice(0, 5)) expect(w.levels.at(-1)!.kind).toBe('match')
+    for (const w of WORLDS) expect(w.levels.at(-1)!.kind).toBe('match')
+  })
+})
+
+describe('matcher med uppdrag', () => {
+  const level = (id: string) => LEVELS.find((l): l is MatchLevel => l.kind === 'match' && l.id === id)!
+  const begun = (id: string) => {
+    const l = level(id)
+    return createMatch(lineup(l.skaters), 3, matchRules(l.difficulty, l.seconds, l.skaters, l))
+  }
+
+  it('sista minuten börjar i underläge', () => {
+    expect(begun('sista-minuten').score).toEqual({ home: 1, away: 2 })
+    expect(begun('hall-ledningen').score).toEqual({ home: 2, away: 1 })
+  })
+
+  it('i mål får man bara frågor när pucken är nära, och kompisarna spelar själva', () => {
+    const m = begun('match-i-mal')
+    const goal = attackedGoal(m, 'away').pos
+    let asked = 0
+    let mates = 0
+    while (!m.over) {
+      mates += advanceMatch(m, DT).filter((e) => (e.kind === 'pass' || e.kind === 'shot') && e.playerId?.startsWith('h')).length
+      if (!m.choice) continue
+      asked++
+      const s = snapshot(m)
+      const puck = s.world.pucks[0].pos
+      expect(Math.hypot(puck.x - goal.x, puck.y - goal.y)).toBeLessThan(13.5)
+      choose(m, roleOf(s).candidates(s)[1])
+    }
+    expect(asked).toBeGreaterThan(3)
+    expect(asked).toBeLessThan(40)
+    expect(mates).toBeGreaterThan(5)
   })
 })
 
@@ -133,8 +177,8 @@ describe('ensam back', () => {
 })
 
 describe('genomgången', () => {
-  it.each(drills.map((d) => [d.id] as const))('%s visar ett spel som slutar bra', (id) => {
-    const { m, d } = begin(id)
+  it.each(drills.flatMap((d) => d.setups.map((s, i) => [d.id, s.name, i + 1] as const)))('%s, %s, visar ett spel som slutar bra', (id, _name, seed) => {
+    const { m, d } = begin(id, seed)
     let end = null
     let steps = 0
     for (let i = 0; i < 1500 && !end; i++) {

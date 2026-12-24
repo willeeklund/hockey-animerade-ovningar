@@ -50,12 +50,14 @@ const kitOf = (s: Scenario, p: Pick<Player, 'team' | 'neutral' | 'role'>): Kit =
   return { jersey: c.fill, ink: c.ink }
 }
 
+export type Crests = Partial<Record<Team, string>>
+
 export interface Gear {
   stick?: string
   mask?: string
 }
 
-export function buildLevel(s: Scenario, maxAniso: number, gear: Gear = {}): Level {
+export function buildLevel(s: Scenario, maxAniso: number, gear: Gear = {}, crests: Crests = {}): Level {
   const field = fieldOf(s.settings)
   const fb = field.layout === 'floorball'
   const group = new THREE.Group()
@@ -80,7 +82,7 @@ export function buildLevel(s: Scenario, maxAniso: number, gear: Gear = {}): Leve
   }
   const figs = new Map<string, Figure>()
   for (const p of s.players) {
-    const kit = p.team === 'home' ? { ...kitOf(s, p), ...gear } : kitOf(s, p)
+    const kit = { ...kitOf(s, p), crest: p.role === 'C' || p.neutral ? undefined : crests[p.team], ...(p.team === 'home' ? gear : {}) }
     const seed = `${s.name}|${p.id}|${p.label}`
     const f = fb
       ? p.role === 'G'

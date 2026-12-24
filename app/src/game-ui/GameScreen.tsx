@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { LessonStep } from '../game/lesson'
 import { SKILL_NAMES, average, drillStars, matchStars, type Profile } from '../game/progress'
-import type { Skill, Stars as StarCount } from '../game/evaluate'
+import type { Skill, Stars as StarCount } from '../game/roles/role'
 import { DIFFICULTIES } from '../game/difficulty'
 import { advanceMatch, choose, createMatch, restore, roundSpot, shotSpot, think, type Choice, type LiveMatch, type Outcome } from '../game/liveMatch'
 import { clubOf, dressed, jerseys, numbered, type Matchup } from '../game/teams'
-import { attemptEnd, castOf, END_TEXT, GOOD_ENDS, lineup, startAttempt, type AttemptEnd } from '../game/worlds'
+import { attemptEnd, castOf, END_TEXT, GOOD_ENDS, lineup, setupOf, startAttempt, type AttemptEnd } from '../game/levels'
 import { TEAM_COLORS } from '../model/rink'
 import type { SimEvent, Team } from '../model/types'
 import { playGoal, playPost, playSave, playShot } from '../view3d/sound'
 import { Celebration } from './Celebration'
+import { Crest } from './Crest'
 import { GameStage, START_QUALITY, type Clip, type HiddenMate, type Quality, type View } from './GameStage'
 import { Judge, type Judged } from './judge'
 import { startProbe, type Probe, type ProbeResult } from './probe'
@@ -28,11 +29,13 @@ const GOAL_PAUSE = 2.5
 const CELEBRATE = 1.4
 const QUALITY_NAMES: Record<Quality, string> = { full: 'Full', light: 'Lätt' }
 
-type Ask = 'near' | 'far' | 'aim' | 'defend' | 'ice' | 'goalie'
+type Ask = 'near' | 'far' | 'nearAlone' | 'farAlone' | 'aim' | 'defend' | 'ice' | 'goalie'
 
 const PROMPTS: Record<Ask, string> = {
   near: 'Skjut, passa eller åk? Peka!',
   far: 'Passa eller åk? Peka på en kompis eller på isen.',
+  nearAlone: 'Skjut eller åk? Peka!',
+  farAlone: 'Vart åker du? Peka på isen.',
   aim: 'Var vill du sikta? Peka i målet.',
   defend: 'Vem tar du? Peka på en motståndare eller på isen.',
   ice: 'Vart åker du? Peka på isen.',
@@ -60,6 +63,7 @@ function TeamTag({ matchup, team }: { matchup: Matchup; team: Team }) {
   const color = TEAM_COLORS[jerseys(matchup)[team]]
   return (
     <span className="team" style={{ background: color.fill, color: color.ink }}>
+      <Crest club={matchup[team]} ink={color.ink} />
       {clubOf(matchup[team]).short}
     </span>
   )
@@ -87,7 +91,9 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
   const teaching = useRef<{ steps: number; asked: boolean } | null>(null)
   const awarded = useRef<Tried | null>(null)
   const press = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null)
-  const seed = useRef(1)
+  const [firstSeed] = useState(() => (session.kind === 'drill' && profile.stars[session.drill.id] ? 1 + Math.floor(Math.random() * session.drill.setups.length) : 1))
+  const seed = useRef(firstSeed)
+  const [setup, setSetup] = useState(session.kind === 'drill' ? setupOf(session.drill, firstSeed).name : '')
   const judged = useRef<Judged[]>([])
   const all = useRef<{ skill: Skill; stars: StarCount }[]>([])
   const best = useRef<Clip | null>(null)
@@ -121,10 +127,10 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     const scenario = numbered(dressed(lineup(session.kind === 'match' ? session.skaters : 5), session.matchup), profile.number)
     const match = createMatch(scenario, 1 + Math.floor(Math.random() * 1e6), rulesOf(session))
     if (session.kind === 'drill') {
-      startAttempt(match, session.drill, 1)
+      startAttempt(match, session.drill, firstSeed)
       match.scenario = numbered(match.scenario, profile.number)
     }
-    const s = new GameStage(canvas.current!, match, session.kind === 'drill' ? numbered(castOf(session.drill, match.scenario.settings), profile.number) : match.scenario, () => setQuality('light'), { stick: profile.look.stick ?? undefined, mask: profile.look.mask ?? undefined })
+    const s = new GameStage(canvas.current!, match, session.kind === 'drill' ? numbered(castOf(session.drill, match.scenario.settings), profile.number) : match.scenario, () => setQuality('light'), { stick: profile.look.stick ?? undefined, mask: profile.look.mask ?? undefined }, session.matchup)
     const j = new Judge()
     stage.current = s
     live.current = match
@@ -201,13 +207,14 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
       if (now - hudAt < HUD_MS) return
       const c = match.choice
       const control = match.rules.control
+      const mates = match.world.players.some((p) => p.team === 'home' && p.role !== 'G' && p.id !== c?.playerId)
       setHud({
         ...match.score,
         clock: match.clock,
         fps: Math.round((frames * 1000) / (now - hudAt)),
         goal: match.goalPause > 0 ? goalBy : null,
         over: match.over,
-        ask: !c ? null : match.rules.iceOnly ? 'ice' : control !== 'attack' ? control : c.aiming ? 'aim' : c.nearGoal ? 'near' : 'far',
+        ask: !c ? null : match.rules.iceOnly ? 'ice' : control !== 'attack' ? control : c.aiming ? 'aim' : c.nearGoal ? (mates ? 'near' : 'nearAlone') : mates ? 'far' : 'farAlone',
         left: c && c.left !== null && match.rules.think ? c.left / match.rules.think : 1,
         hidden: s.hiddenMates(),
         outcome: match.outcome && match.world.t < match.outcome.until ? match.outcome.result : null,
@@ -367,6 +374,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
     const m = live.current
     if (!m || !drill) return
     seed.current = n
+    setSetup(setupOf(drill, n).name)
     teaching.current = lesson ? { steps: 0, asked: false } : null
     if (!lesson) {
       judged.current = []
@@ -436,6 +444,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
   })
   const toTrain = [...bySkill].sort((a, b) => a.avg - b.avg)[0]
   const showing = !!tried && !!teaching.current
+  const far = hud.ask === 'far' || hud.ask === 'farAlone'
   const learn = levelStars === 1 && !taught
 
   return (
@@ -452,6 +461,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
       ) : (
         <div className="scoreboard">
           <strong>{drill!.title}</strong>
+          <small>{setup}</small>
           <Stars n={profile.stars[drill!.id] ?? 0} />
         </div>
       )}
@@ -468,10 +478,10 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
           {hud.left < 1 && <i className="timer" style={{ transform: `scaleX(${Math.max(0, hud.left)})` }} />}
         </div>
       )}
-      {playing && (hud.ask === 'far' || hud.round) && (
+      {playing && (far || hud.round) && (
         <div className="skates">
           {hud.round && <button onClick={skateRound}>Åk runt målet</button>}
-          {hud.ask === 'far' && <button onClick={skateToShot}>Åk till skottläge</button>}
+          {far && <button onClick={skateToShot}>Åk till skottläge</button>}
         </div>
       )}
       {hud.ask &&
@@ -515,7 +525,7 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
           <p>
             {drill
               ? drill.goal
-              : session.kind === 'match' && `${clubOf(matchup.home).name} mot ${clubOf(matchup.away).name}. ${DIFFICULTIES[session.difficulty].name}: ${DIFFICULTIES[session.difficulty].hint.toLowerCase()}.${session.suddenDeath ? ' Blir det lika avgör nästa mål.' : ''}`}
+              : session.kind === 'match' && `${session.goal ? `${session.goal} ` : ''}${clubOf(matchup.home).name} mot ${clubOf(matchup.away).name}. ${DIFFICULTIES[session.difficulty].name}: ${DIFFICULTIES[session.difficulty].hint.toLowerCase()}.${session.suddenDeath ? ' Blir det lika avgör nästa mål.' : ''}`}
           </p>
           <button className="big" onClick={start}>
             Kör!
@@ -538,7 +548,10 @@ export function GameScreen({ session, profile, speakUp, onChoice, onLevel, onRes
             <button className={taught ? 'big' : ''} onClick={() => attempt(tried.seed)}>
               {taught ? 'Prova själv' : 'Samma läge igen'}
             </button>
-            <button onClick={() => attempt(tried.seed + 1)}>Nytt läge</button>
+            <button onClick={() => attempt(tried.seed + 1)}>
+              Nytt läge
+              <small>{setupOf(drill!, tried.seed + 1).name}</small>
+            </button>
             <button className={learn ? 'big' : ''} onClick={() => attempt(tried.seed, true)}>
               {taught ? 'Se igen' : 'Se hur man kan göra'}
             </button>
