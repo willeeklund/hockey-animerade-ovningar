@@ -56,7 +56,13 @@ export interface Intent {
   back?: boolean
 }
 
+export interface Boost {
+  speed: number
+  poke: number
+}
+
 export interface World {
+  boost?: Partial<Record<Team, Boost>>
   t: number
   players: PlayerRt[]
   roster: PlayerRt[]

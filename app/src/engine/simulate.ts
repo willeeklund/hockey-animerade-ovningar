@@ -545,7 +545,7 @@ function pokeChecks(w: World) {
       const facing = dot(fromAngle(o.heading), norm(sub(puck.pos, o.pos)))
       if (facing < 0) continue
       o.lastPoke = w.t
-      if (w.rng() >= (o.backward ? POKE_BACKWARD : POKE_FORWARD) * Math.min(1, (POKE_REACH - d) / (POKE_REACH - POKE_SURE)) * (0.5 + 0.5 * facing)) continue
+      if (w.rng() >= (o.backward ? POKE_BACKWARD : POKE_FORWARD) * Math.min(1, (POKE_REACH - d) / (POKE_REACH - POKE_SURE)) * (0.5 + 0.5 * facing) * (w.boost?.[o.team]?.poke ?? 1)) continue
       const dir = norm(sub(puck.pos, o.pos))
       const ang = (w.rng() - 0.5) * 1.6
       const c = Math.cos(ang)
@@ -584,7 +584,8 @@ export function step(w: World) {
     const goalie = p.role === 'G'
     const avoided = it.speed > 0 ? avoidWalls(p.pos, avoidCones(p, spaced, w.cones), w.walls) : spaced
     const target = it.speed > 0 && !goalie ? avoidWalls(p.pos, avoided, w.goalWalls) : avoided
-    stepPlayer(p, { ...it, target }, DT, w.field, w.cones, goalie ? w.walls : w.bodyWalls)
+    const pace = goalie ? 1 : w.boost?.[p.team]?.speed ?? 1
+    stepPlayer(p, { ...it, target, speed: it.speed * pace }, DT, w.field, w.cones, goalie ? w.walls : w.bodyWalls)
   })
   w.players = all.filter((p) => !benched(p))
   for (const k of w.pucks) stepPuck(w, k)

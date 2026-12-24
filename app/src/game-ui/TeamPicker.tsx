@@ -1,4 +1,4 @@
-import { CLUBS, jerseys, pickClub, type Matchup } from '../game/teams'
+import { CLUBS, jerseys, type Matchup } from '../game/teams'
 import { TEAM_COLORS } from '../model/rink'
 import type { Team } from '../model/types'
 
@@ -18,7 +18,7 @@ export function TeamPicker({ matchup, onChange }: { matchup: Matchup; onChange: 
               const chosen = matchup[team] === c.id
               const color = TEAM_COLORS[jerseys(matchup)[team]]
               return (
-                <button key={c.id} className="club" aria-pressed={chosen} style={chosen ? { background: color.fill, color: color.ink } : undefined} onClick={() => onChange(pickClub(matchup, team, c.id))}>
+                <button key={c.id} className="club" aria-pressed={chosen} style={chosen ? { background: color.fill, color: color.ink } : undefined} onClick={() => onChange({ ...matchup, [team]: c.id })}>
                   {c.name}
                 </button>
               )

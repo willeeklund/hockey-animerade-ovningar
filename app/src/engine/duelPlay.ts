@@ -129,6 +129,16 @@ export function saveChance(distance: number, room: number) {
   return Math.max(long, 0.04 + 0.91 * smooth)
 }
 
+export function openChance(nv: NetView, distance: number, lat: number, z: number) {
+  const half = RINK.goalHalfWidth
+  const i = Math.floor(((lat + half) / (2 * half)) * NET_COLS)
+  const j = Math.floor((z / GOAL_HEIGHT) * NET_ROWS)
+  if (i < 0 || i >= NET_COLS || j < 0 || j >= NET_ROWS) return 0
+  const cell = nv.cells[j * NET_COLS + i]
+  if (cell === CELL_BLOCKED) return 0
+  return (cell === CELL_TIGHT ? 0.5 : 1) * (1 - saveChance(distance, roomAt(nv, i, j)))
+}
+
 export type ShotResult = 'goal' | 'save' | 'post' | 'miss'
 
 export function shotResult(goal: Goal, from: Vec, goalie: GoaliePose | undefined, lat: number, z: number, rng: () => number): ShotResult {

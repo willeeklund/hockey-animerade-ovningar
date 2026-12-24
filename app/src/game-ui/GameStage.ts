@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import { GOAL_HEIGHT } from '../engine/netView'
 import { clampToField, fieldOf, goalAcross, goalNormal, RINK } from '../model/rink'
-import type { SimEvent, Vec } from '../model/types'
+import type { Frame, Scenario, SimEvent, Vec } from '../model/types'
 import { AIM_LIMIT, attackedGoal, matchFrame, puckHeight, type Choice, type LiveMatch } from '../game/liveMatch'
 import type { Reaction } from '../view3d/figures'
-import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupRenderer, sportOf, type Level } from '../view3d/level'
+import { buildLevel, disposeTree, fitShadow, iceAtmosphere, insideBoards, setupRenderer, sportOf, type Gear, type Level } from '../view3d/level'
 
 export type Quality = 'full' | 'light'
 export type Pick = Choice | { kind: 'aim' } | { kind: 'back' }
@@ -18,21 +18,41 @@ export interface HiddenMate {
 export type View = 'above' | 'player'
 
 const TOUCH = navigator.maxTouchPoints > 0
-export const START_QUALITY: Quality = TOUCH ? 'light' : 'full'
-const PIXEL_RATIO: Record<Quality, number> = TOUCH ? { full: 1.25, light: 1 } : { full: 2, light: 1 }
+const PHONE = TOUCH && Math.min(screen.width, screen.height) < 500
+export const START_QUALITY: Quality = TOUCH && !PHONE ? 'light' : 'full'
+const PIXEL_RATIO: Record<Quality, number> = PHONE ? { full: 2, light: 1.5 } : TOUCH ? { full: 1.25, light: 1 } : { full: 2, light: 1 }
 const SAFE_PIXEL_RATIO = 1
 const BLOB_SIZE = 1.5
 
-const CAM = { az: 0, el: 0.7, dist: 23, fov: 50 }
+const CAM = { el: 0.7, fov: 50, min: 11, max: 27, maxSmall: 20, maxChoice: 31 }
+const SMALL_SCREEN = 500
 const PUCK_SCALE = 1.7
 const PLAYER_CAM = { back: 4.6, up: 2.7, ahead: 7, fov: 62, turn: 2.6 }
 const HEAD_CAM = { up: 1.62, forward: 0.25, fov: 62, pitchMax: 0.6 }
-const AIM_CAM = { back: 6.5, up: 4.2, fov: 40 }
+const AIM_CAM = { back: 6.5, up: 4.2, fov: 40, min: 5.2, max: 24, behind: 4 }
+const FRAME = { side: 0.84, top: 0.6, bottom: 0.84 }
+const SEEN = { goal: 18, play: 9, mate: 30, near: 22, rival: 8, back: 5 }
+const PLAYER_HEIGHT = 1.8
+const GOALIE_TOP = 1.9
 const SHOOTER_CAM = { back: 1.1, up: 1.15, width: 3.4 }
+const GOALIE_CAM = { back: 5.5, up: 5.2, ahead: 5, fov: 58 }
+const GOALIE_ROOM = 4
+const REPLAY_CAM = { back: 3.4, up: 2.5, fov: 55 }
+const REPLAY_SPEED = 0.5
+const REPLAY_SECONDS = 2.6
+const REPLAY_TAIL = 0.5
 const MATE_TAP = 40
 const MATE_TAP_WIDE = 75
 const GOAL_TAP = 26
 const EDGE = 20
+
+interface Moment {
+  frame: Frame
+  height: number
+  at: number
+}
+
+export type Clip = Moment[]
 
 function blobShadows(count: number) {
   const c = document.createElement('canvas')
@@ -60,6 +80,9 @@ export class GameStage {
   private target: THREE.Mesh
   private head = { yaw: 0, pitch: 0, used: false, held: false }
   private match: LiveMatch
+  private past: Clip = []
+  private clock = 0
+  private replay: { clip: Clip; t: number } | null = null
   private size = { w: 1, h: 1 }
   private quality: Quality = START_QUALITY
   private blobs: THREE.InstancedMesh
@@ -69,7 +92,7 @@ export class GameStage {
   private followed: string | null = null
   private facing = new THREE.Vector2(1, 0)
 
-  constructor(canvas: HTMLCanvasElement, match: LiveMatch, onLost: () => void) {
+  constructor(canvas: HTMLCanvasElement, match: LiveMatch, cast: Scenario, onLost: () => void, gear: Gear = {}) {
     this.match = match
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     setupRenderer(this.renderer)
@@ -79,10 +102,10 @@ export class GameStage {
     })
     canvas.addEventListener('webglcontextrestored', () => this.setQuality(this.quality))
     iceAtmosphere(this.scene, this.renderer)
-    this.level = buildLevel(match.scenario, this.renderer.capabilities.getMaxAnisotropy())
+    this.level = buildLevel(cast, this.renderer.capabilities.getMaxAnisotropy(), gear)
     fitShadow(this.level, fieldOf(match.scenario.settings))
     this.scene.add(this.level.group)
-    this.blobs = blobShadows(match.world.roster.length)
+    this.blobs = blobShadows(cast.players.length)
     this.scene.add(this.blobs)
     const goal = attackedGoal(match).pos
     this.target = new THREE.Mesh(
@@ -132,6 +155,48 @@ export class GameStage {
     this.head = { yaw: 0, pitch: 0, used: false, held: false }
   }
 
+  clip(): Clip {
+    const from = this.clock - REPLAY_SECONDS - REPLAY_TAIL
+    return this.past.filter((q) => q.at >= from)
+  }
+
+  play(clip: Clip) {
+    if (clip.length > 2) this.replay = { clip, t: clip[0].at }
+  }
+
+  stopReplay() {
+    this.replay = null
+  }
+
+  get replaying() {
+    return !!this.replay
+  }
+
+  forget() {
+    this.past = []
+  }
+
+  private record(dt: number) {
+    this.clock += dt
+    this.past.push({ frame: matchFrame(this.match), height: puckHeight(this.match), at: this.clock })
+    while (this.past.length && this.past[0].at < this.clock - 5) this.past.shift()
+  }
+
+  private replayCamera(puck: Vec) {
+    const goal = attackedGoal(this.match)
+    const n = goalNormal(goal)
+    const a = goalAcross(goal)
+    this.wantEye.set(goal.pos.x - n.x * REPLAY_CAM.back + a.x * 1.2, REPLAY_CAM.up, goal.pos.y - n.y * REPLAY_CAM.back + a.y * 1.2)
+    this.wantLook.set((puck.x + goal.pos.x) / 2 + n.x, 0.6, (puck.y + goal.pos.y) / 2)
+  }
+
+  private goalieCamera(puck: Vec) {
+    const goal = attackedGoal(this.match, 'away')
+    const n = goalNormal(goal)
+    this.wantEye.set(goal.pos.x - n.x * GOALIE_CAM.back, GOALIE_CAM.up, goal.pos.y * 0.5 + puck.y * -0.1)
+    this.wantLook.set(goal.pos.x + n.x * GOALIE_CAM.ahead, 0, puck.y * 0.35)
+  }
+
   private headCamera(playerId: string) {
     const at = this.level.figs.get(playerId)!.root.position
     const goal = attackedGoal(this.match).pos
@@ -164,6 +229,23 @@ export class GameStage {
     if (!choice) return null
     const ray = new THREE.Raycaster()
     ray.setFromCamera(new THREE.Vector2((x / this.size.w) * 2 - 1, 1 - (y / this.size.h) * 2), this.cam)
+    const onIce = () => {
+      const at = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3())
+      return at && clampToField(this.match.world.field, { x: at.x, y: at.z }, 1).pos
+    }
+    if (this.match.rules.control === 'goalie') {
+      const at = onIce()
+      if (!at) return null
+      const goal = attackedGoal(this.match, 'away')
+      const n = goalNormal(goal)
+      const a = goalAcross(goal)
+      const dx = at.x - goal.pos.x
+      const dy = at.y - goal.pos.y
+      const depth = THREE.MathUtils.clamp(dx * n.x + dy * n.y, 0.4, GOALIE_ROOM)
+      const lat = THREE.MathUtils.clamp(dx * a.x + dy * a.y, -GOALIE_ROOM, GOALIE_ROOM)
+      return { kind: 'skate', to: { x: goal.pos.x + n.x * depth + a.x * lat, y: goal.pos.y + n.y * depth + a.y * lat } }
+    }
+    const defending = this.match.rules.control === 'defend'
     if (choice.aiming) {
       if (!this.onGoal(x, y)) return { kind: 'back' }
       const goal = attackedGoal(this.match)
@@ -177,16 +259,16 @@ export class GameStage {
     }
     let mate: { id: string; d: number } | null = null
     for (const p of this.match.world.players) {
-      if (p.team !== 'home' || p.role === 'G' || p.id === choice.playerId) continue
+      if (p.team !== (defending ? 'away' : 'home') || p.role === 'G' || p.id === choice.playerId) continue
       const s = this.toScreen(p.pos.x, p.pos.y, 0.9)
       const d = Math.hypot(s.x - x, s.y - y)
       if (s.front && (!mate || d < mate.d)) mate = { id: p.id, d }
     }
-    if (mate && mate.d < MATE_TAP) return { kind: 'pass', to: mate.id }
+    if (mate && mate.d < MATE_TAP) return { kind: defending ? 'mark' : 'pass', to: mate.id }
     if (choice.nearGoal && this.onGoal(x, y)) return { kind: 'aim' }
-    if (mate && mate.d < MATE_TAP_WIDE) return { kind: 'pass', to: mate.id }
-    const ice = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3())
-    return ice ? { kind: 'skate', to: clampToField(this.match.world.field, { x: ice.x, y: ice.z }, 1).pos } : null
+    if (mate && mate.d < MATE_TAP_WIDE) return { kind: defending ? 'mark' : 'pass', to: mate.id }
+    const to = onIce()
+    return to ? { kind: 'skate', to } : null
   }
 
   private shooterCamera(puck: Vec) {
@@ -201,7 +283,7 @@ export class GameStage {
 
   hiddenMates(): HiddenMate[] {
     const choice = this.match.choice
-    if (!choice || choice.aiming) return []
+    if (!choice || choice.aiming || this.match.rules.control !== 'attack') return []
     return this.match.scenario.players.flatMap((p) => {
       const at = this.match.world.players.find((q) => q.id === p.id)?.pos
       if (!at || p.team !== 'home' || p.role === 'G' || p.id === choice.playerId) return []
@@ -213,6 +295,74 @@ export class GameStage {
     })
   }
 
+  private fit(dir: THREE.Vector3, fov: number, must: THREE.Vector3[], extra: THREE.Vector3[][], min: number, max: number) {
+    const f = dir.clone().normalize()
+    const r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize()
+    const u = new THREE.Vector3().crossVectors(r, f)
+    const tan = Math.tan((fov * Math.PI) / 360)
+    const side = tan * this.cam.aspect * FRAME.side
+    const top = tan * FRAME.top
+    const bottom = tan * FRAME.bottom
+    const anchor = must[0].dot(f)
+    const frame = (points: THREE.Vector3[]) => {
+      const edge = (axis: THREE.Vector3, slope: number) => Math.max(...points.map((p) => p.dot(axis) - slope * p.dot(f)))
+      const right = edge(r, side)
+      const left = -edge(r.clone().negate(), side)
+      const high = edge(u, top)
+      const low = -edge(u.clone().negate(), bottom)
+      const depth = Math.max(min, anchor - Math.min((left - right) / (2 * side), (low - high) / (top + bottom)))
+      return { depth, across: (left + right) / 2, up: (high + low + (top - bottom) * (anchor - depth)) / 2 }
+    }
+    let points = must
+    for (const e of extra) if (frame([...points, ...e]).depth <= max) points = [...points, ...e]
+    const { depth, across, up } = frame(points)
+    this.wantEye
+      .copy(f)
+      .multiplyScalar(anchor - depth)
+      .addScaledVector(r, across)
+      .addScaledVector(u, up)
+    this.wantLook.copy(this.wantEye).addScaledVector(f, depth)
+  }
+
+  private tall(p: Vec) {
+    return [new THREE.Vector3(p.x, 0, p.y), new THREE.Vector3(p.x, PLAYER_HEIGHT, p.y)]
+  }
+
+  private mouth(goal: Vec) {
+    return [-1, 1].flatMap((s) => [0, GOALIE_TOP].map((h) => new THREE.Vector3(goal.x, h, goal.y + s * RINK.goalHalfWidth)))
+  }
+
+  private nearestFirst(from: Vec, spots: { pos: Vec; within: number; points: THREE.Vector3[] }[]) {
+    const far = (p: Vec) => Math.hypot(p.x - from.x, p.y - from.y)
+    return spots
+      .filter((s) => far(s.pos) < s.within)
+      .sort((a, b) => far(a.pos) - far(b.pos))
+      .map((s) => s.points)
+  }
+
+  private overviewCamera(puck: Vec, defending: boolean) {
+    const choice = this.match.choice
+    const own = attackedGoal(this.match, 'away').pos
+    const forward = attackedGoal(this.match).pos
+    const skaters = this.match.world.players
+    const spot = (p: Vec, within: number) => ({ pos: p, within, points: this.tall(p) })
+    const goals = this.match.world.goals.map((g) => ({ pos: g.pos, within: SEEN.goal, points: this.mouth(g.pos) }))
+    let extra: THREE.Vector3[][]
+    if (choice) {
+      const targets = skaters.filter((p) => p.role !== 'G' && p.id !== choice.playerId && p.team === (defending ? 'away' : 'home'))
+      const ahead = (p: Vec) => defending || (p.x - puck.x) * Math.sign(forward.x) > -SEEN.back
+      const rest = skaters.filter((p) => !targets.includes(p))
+      extra = [
+        ...this.nearestFirst(puck, targets.filter((p) => ahead(p.pos)).map((p) => spot(p.pos, SEEN.mate))),
+        ...this.nearestFirst(puck, [...goals, ...rest.map((p) => spot(p.pos, SEEN.rival))]),
+        ...this.nearestFirst(puck, targets.filter((p) => !ahead(p.pos)).map((p) => spot(p.pos, SEEN.mate))),
+      ]
+    } else extra = this.nearestFirst(puck, [...goals, ...skaters.map((p) => spot(p.pos, SEEN.play))])
+    const must = defending ? [...this.tall(puck), ...this.mouth(own)] : this.tall(puck)
+    const max = choice ? CAM.maxChoice : this.size.h < SMALL_SCREEN ? CAM.maxSmall : CAM.max
+    this.fit(new THREE.Vector3(0, -Math.sin(CAM.el), -Math.cos(CAM.el)), CAM.fov, must, extra, CAM.min, max)
+  }
+
   private aimCamera(puck: Vec) {
     const goal = attackedGoal(this.match).pos
     const dx = goal.x - puck.x
@@ -220,6 +370,10 @@ export class GameStage {
     const d = Math.hypot(dx, dy) || 1
     this.wantEye.set(puck.x - (dx / d) * AIM_CAM.back, AIM_CAM.up, puck.y - (dy / d) * AIM_CAM.back)
     this.wantLook.set((puck.x + goal.x * 2) / 3, 0.4, (puck.y + goal.y * 2) / 3)
+    const mates = this.match.world.players
+      .filter((p) => p.team === 'home' && p.role !== 'G' && (p.pos.x - puck.x) * dx + (p.pos.y - puck.y) * dy > -d * AIM_CAM.behind)
+      .map((p) => ({ pos: p.pos, within: SEEN.near, points: this.tall(p.pos) }))
+    this.fit(this.wantLook.clone().sub(this.wantEye), AIM_CAM.fov, [...this.tall(puck), ...this.mouth(goal)], this.nearestFirst(puck, mates), AIM_CAM.min, AIM_CAM.max)
   }
 
   private playerCamera(puck: Vec, dt: number) {
@@ -252,14 +406,30 @@ export class GameStage {
   }
 
   render(dt: number) {
-    const frame = matchFrame(this.match)
+    const run = this.replay
+    let next: Moment | null = null
+    let frame = matchFrame(this.match)
+    let height = puckHeight(this.match)
+    if (run) {
+      run.t += dt * REPLAY_SPEED
+      const i = run.clip.findIndex((q) => q.at >= run.t)
+      if (i < 0) this.replay = null
+      else {
+        frame = run.clip[Math.max(0, i - 1)].frame
+        height = run.clip[Math.max(0, i - 1)].height
+        next = run.clip[i]
+      }
+    } else if (!this.match.choice) this.record(dt)
     const field = fieldOf(this.match.scenario.settings)
     const reach = sportOf(this.level).reach
     const puck: Vec = Object.values(frame.pucks)[0]
     const carrier = Object.values(frame.pucks)[0].c
     const focus = new THREE.Vector3(puck.x, 0.04, puck.y)
-    const moving = this.match.goalPause <= 0 && !this.match.over && !this.match.choice
-    const choice = this.match.choice
+    const moving = !run && this.match.goalPause <= 0 && !this.match.over && !this.match.choice
+    const choice = run ? null : this.match.choice
+    const defending = this.match.rules.control !== 'attack'
+    for (const [id, fig] of this.level.figs) fig.root.visible = id in frame.players
+    this.blobs.count = this.match.world.roster.length
     for (const [i, p] of this.match.world.roster.entries()) {
       const fig = this.level.figs.get(p.id)!
       const f = frame.players[p.id]
@@ -267,36 +437,39 @@ export class GameStage {
       fig.root.position.set(at.x, 0, at.y)
       fig.root.rotation.y = -f.h
       this.blobs.setMatrixAt(i, this.blobAt.makeTranslation(fig.root.position.x, 0.015, fig.root.position.z))
-      const vel = moving ? p.vel : { x: 0, y: 0 }
+      const then = next?.frame.players[p.id]
+      const gap = next ? next.frame.t - frame.t : 0
+      const vel = then && gap > 0 ? { x: (then.x - f.x) / gap, y: (then.y - f.y) / gap } : moving ? p.vel : { x: 0, y: 0 }
       fig.update(Math.hypot(vel.x, vel.y), dt, { puck: carrier === p.id, vel, focus, live: dt })
       fig.setFirstPerson?.(!!choice && (choice.aiming || this.head.used) && choice.playerId === p.id)
-      fig.setHighlight(!choice?.aiming && (carrier === p.id || (!!choice && p.team === 'home' && p.role !== 'G')))
+      fig.setHighlight(!run && !choice?.aiming && (defending ? p.id === choice?.playerId || carrier === p.id : carrier === p.id || (!!choice && p.team === 'home' && p.role !== 'G')))
     }
     this.blobs.instanceMatrix.needsUpdate = true
     for (const [id, k] of Object.entries(frame.pucks)) {
       const m = this.level.pucks.get(id)!
-      m.position.set(k.x, puckHeight(this.match), k.y)
+      m.position.set(k.x, height, k.y)
       m.scale.setScalar(this.view === 'player' ? 1.2 : PUCK_SCALE)
     }
     this.target.visible = !!choice?.nearGoal && !choice.aiming
     ;(this.target.material as THREE.MeshBasicMaterial).opacity = 0.32 + 0.12 * Math.sin(performance.now() / 180)
     const playerView = this.view === 'player'
     let fov = playerView ? PLAYER_CAM.fov : CAM.fov
-    if (choice?.aiming) fov = this.shooterCamera(puck)
+    if (run) {
+      fov = REPLAY_CAM.fov
+      this.replayCamera(puck)
+    } else if (this.match.rules.control === 'goalie') {
+      fov = GOALIE_CAM.fov
+      this.goalieCamera(puck)
+    } else if (choice?.aiming) fov = this.shooterCamera(puck)
     else if (choice && this.head.used) {
       fov = HEAD_CAM.fov
       this.headCamera(choice.playerId)
     } else if (choice?.nearGoal) {
       fov = AIM_CAM.fov
       this.aimCamera(puck)
-    }
-    else if (playerView) this.playerCamera(puck, dt)
-    else {
-      const { az, el, dist } = CAM
-      this.wantLook.set(puck.x * 0.9, 0, puck.y * 0.6)
-      this.wantEye.set(this.wantLook.x + Math.sin(az) * Math.cos(el) * dist, Math.sin(el) * dist, this.wantLook.z + Math.cos(az) * Math.cos(el) * dist)
-    }
-    const k = 1 - Math.exp(-(choice || playerView ? 6 : 3) * dt)
+    } else if (playerView && !defending) this.playerCamera(puck, dt)
+    else this.overviewCamera(puck, defending)
+    const k = 1 - Math.exp(-(run ? 8 : choice || playerView ? 6 : 3) * dt)
     this.look.lerp(this.wantLook, k)
     this.cam.position.lerp(this.wantEye, k)
     this.cam.fov += (fov - this.cam.fov) * k

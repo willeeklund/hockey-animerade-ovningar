@@ -4,6 +4,8 @@ import { GOALIE_BOXES } from '../engine/netView'
 
 export interface Kit {
   jersey: string
+  stick?: string
+  mask?: string
   ink: string
 }
 
@@ -147,7 +149,7 @@ export function buildSkater(label: string, kit: Kit, opts: { coach?: boolean } =
   const holder = mat('#e5e7eb', { roughness: 0.4 })
   const steel = mat('#cbd5e1', { metalness: 0.85, roughness: 0.2 })
   const skin = mat('#f1c7a5', { roughness: 0.8 })
-  const stickMat = mat('#1f2937', { roughness: 0.5 })
+  const stickMat = mat(kit.stick ?? '#1f2937', { roughness: 0.5 })
   const tape = mat('#f8fafc', { roughness: 0.9 })
   const helmetMat = mat(opts.coach ? '#111827' : kit.jersey, { roughness: 0.3, metalness: 0.1 })
   const cageMat = mat('#9ca3af')
@@ -343,7 +345,7 @@ export function buildGoalie(label: string, kit: Kit): Figure {
   const white = mat('#f8fafc', { roughness: 0.55 })
   const trim = mat(kit.jersey, { roughness: 0.5 })
   const dark = mat('#111827', { roughness: 0.6 })
-  const stickMat = mat('#6b3f1d', { roughness: 0.6 })
+  const stickMat = mat(kit.stick ?? '#6b3f1d', { roughness: 0.6 })
   const cageMat = mat('#1f2937')
   const firstPerson: THREE.Object3D[] = []
   const B = Object.fromEntries(GOALIE_BOXES.map((b) => [b.name, b]))
@@ -407,7 +409,7 @@ export function buildGoalie(label: string, kit: Kit): Figure {
   const head = new THREE.Group()
   head.position.copy(at('head').sub(torso.position))
   const [hf, hl, hu] = size('head')
-  const mask = sphere(1, white, 20)
+  const mask = sphere(1, kit.mask ? mat(kit.mask, { roughness: 0.4 }) : white, 20)
   mask.scale.set(hf * 0.52, hu * 0.55, hl * 0.5)
   const stripe = box(hf * 0.9, 0.035, hl * 1.02, trim, 0.012)
   stripe.position.y = hu * 0.22

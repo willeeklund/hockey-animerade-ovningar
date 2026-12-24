@@ -13,19 +13,23 @@ Spelet skrivs i TypeScript på samma motor, botar och 3D-arena som träningsappe
 - Matchen fryser när ditt lag har pucken. Peka på målet, en kompis eller isen.
 - Vy ovanifrån eller från spelarens perspektiv.
 - Välj ditt lag och motståndare: IK Göta, SDE, Brinken och Järfälla.
-- Knappen "Testa iPaden" mäter bildflyt och beräkningstid.
+- Knappen "Testa grafiken" mäter bildflyt och beräkningstid.
 - **Kvar:** prova på den riktiga iPaden.
 
-### Varv 2: Valen betyder något (nästa)
-- Stjärnor för hur bra valet var, och en kort förklaring.
-- Det som provet på iPaden visar att vi måste rätta.
-- Svårare motstånd. Den som bara skjuter så fort det går vinner i dag ofta med 8–16 mål.
+### Varv 2: Valen betyder något (byggt)
+- Ett till tre stjärnor och en kort förklaring efter varje val. Efter ett svagt val i en bana: gör om samma läge eller se det bästa valet.
+- Motstånd i tre nivåer: Lätt, Lagom (10 sekunder per val) och Tufft (5 sekunder). Motståndarna kan nu bryta passningar.
+- Trappan: 43 steg i sex världar. Alla är öppna, och trappan pekar ut nästa.
+- Försvar och målvakt som egna världar.
+- Level, spelarkort, upplåsningar och flera spelare på samma iPad.
+- Turnering med åtta lag, som klubbcup eller VM. Slutspel avgörs med sudden death.
+- Repris från målvaktens håll, slow motion vid skott, målfirande och upplästa tips.
+- **Kvar:** låta spelaren prova och justera svårigheten.
 
-### Sedan, i den ordning det känns roligast
-- Övningsbanor, med "Bortre stolpen" först
-- Level och spelarkort
-- Turnering
-- Försvar och målvakt
+### Idéer som väntar
+- 2D som reserv, om Lätt grafik inte räcker på iPaden
+- Mindre plan för 3 mot 3
+- Innebandy
 
 
 ## 1. Så spelas det
@@ -63,7 +67,7 @@ Motorn kan alltså redan skilja bra val från dåliga. Vi behöver inte skriva e
 
 ## 2. Banor, matcher och turnering
 
-Varje värld har åtta banor och slutar med en match. En värld låses upp av ett visst antal stjärnor, så att man inte fastnar på en enda bana.
+Första världen har åtta banor och de andra sex. Alla utom målvaktsvärlden slutar med en match. Inget är låst, så man väljer själv vilken situation man vill spela.
 
 | Värld | Vad man lär sig | Typ av val |
 |---|---|---|
@@ -100,7 +104,7 @@ Bana 4 och 5 hör ihop. Barnet ska läsa läget och inte lära sig att passning 
 
 Åtta lag, tre gruppmatcher, semifinal och final. Lagen har olika spelstil och svårighetsgrad. De andra matcherna spelas av motorn i bakgrunden, så tabellen är på riktigt. Slutspelsmatcher avgörs med sudden death. Vi använder lagens namn och färger men inte klubbmärken.
 
-Idé från Hjalmar: spela VM, med de vanliga landslagen att välja mellan.
+Idé: spela VM, med de vanliga landslagen att välja mellan.
 
 ### Din spelare
 

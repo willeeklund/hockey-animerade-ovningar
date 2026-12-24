@@ -50,7 +50,12 @@ const kitOf = (s: Scenario, p: Pick<Player, 'team' | 'neutral' | 'role'>): Kit =
   return { jersey: c.fill, ink: c.ink }
 }
 
-export function buildLevel(s: Scenario, maxAniso: number): Level {
+export interface Gear {
+  stick?: string
+  mask?: string
+}
+
+export function buildLevel(s: Scenario, maxAniso: number, gear: Gear = {}): Level {
   const field = fieldOf(s.settings)
   const fb = field.layout === 'floorball'
   const group = new THREE.Group()
@@ -75,7 +80,7 @@ export function buildLevel(s: Scenario, maxAniso: number): Level {
   }
   const figs = new Map<string, Figure>()
   for (const p of s.players) {
-    const kit = kitOf(s, p)
+    const kit = p.team === 'home' ? { ...kitOf(s, p), ...gear } : kitOf(s, p)
     const seed = `${s.name}|${p.id}|${p.label}`
     const f = fb
       ? p.role === 'G'

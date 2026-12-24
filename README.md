@@ -142,9 +142,9 @@ Alla kommandon körs i mappen `app/`.
 
 Kör gärna `npm run lint`, `npm test` och `npm run build` innan du pushar. Det är samma steg som körs i GitHub Actions.
 
-## Hockeyspelet på iPad
+## Hockeyspelet på iPad och iPhone
 
-Spelet finns på `/spel/` i webbläsaren och som iPad-app i `ipad/`. Så installeras appen:
+Spelet finns på `/spel/` i webbläsaren och som app för iPad och iPhone i `ipad/`. Så installeras appen:
 
 1. Anslut iPaden med kabel och kör `make ipad`. Spelet byggs och Xcode öppnas.
 2. Lägg till ditt Apple-ID under Xcode → Settings → Accounts. Välj sedan ditt team under Signing & Capabilities.
